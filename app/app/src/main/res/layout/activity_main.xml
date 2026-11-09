@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tela 1: "Para onde você vai?" (conceito Sinal). -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fundo"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <!-- Cabeçalho: marca + botão de informações/configurações -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_logo"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:text="S"
+                android:textColor="@color/tinta"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:text="@string/app_name"
+                android:textColor="@color/tinta"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <ImageButton
+                android:id="@+id/btnInfo"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Sobre e configurações"
+                android:src="@drawable/ic_info"
+                app:tint="@color/tinta" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Para onde você vai?"
+            android:textColor="@color/tinta"
+            android:textSize="30sp"
+            android:textStyle="bold" />
+
+        <!-- Cartão de origem e destino, com o botão de inverter à direita -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            app:cardBackgroundColor="@color/superficie"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/borda"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingStart="16dp"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="10dp">
+
+                    <!-- Origem -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:contentDescription="Origem"
+                            android:src="@drawable/ic_origem" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="14dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Saindo de"
+                                android:textColor="@color/cinza_calcada"
+                                android:textSize="13sp" />
+
+                            <EditText
+                                android:id="@+id/editOrigem"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:background="@null"
+                                android:hint="Minha localização"
+                                android:imeOptions="actionSearch"
+                                android:inputType="textPostalAddress"
+                                android:minHeight="36dp"
+                                android:paddingTop="2dp"
+                                android:paddingBottom="2dp"
+                                android:singleLine="true"
+                                android:textColor="@color/azul_baia"
+                                android:textColorHint="@color/azul_baia"
+                                android:textSize="17sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <ImageButton
+                            android:id="@+id/btnOrigemLocal"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="Usar minha localização"
+                            android:src="@drawable/ic_localizacao"
+                            app:tint="@color/azul_baia" />
+
+                        <ImageButton
+                            android:id="@+id/btnOrigemMapa"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="Marcar origem no mapa"
+                            android:src="@drawable/ic_mapa"
+                            app:tint="@color/azul_baia" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/txtOrigem"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="38dp"
+                        android:textColor="@color/cinza_calcada"
+                        android:textSize="13sp"
+                        android:visibility="gone" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="38dp"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginBottom="8dp"
+                        android:background="@color/borda" />
+
+                    <!-- Destino -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:contentDescription="Destino"
+                            android:src="@drawable/ic_destino" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="14dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Indo para"
+                                android:textColor="@color/cinza_calcada"
+                                android:textSize="13sp" />
+
+                            <EditText
+                                android:id="@+id/editDestino"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:background="@null"
+                                android:hint="Endereço, bairro ou lugar"
+                                android:imeOptions="actionSearch"
+                                android:inputType="textPostalAddress"
+                                android:minHeight="36dp"
+                                android:paddingTop="2dp"
+                                android:paddingBottom="2dp"
+                                android:singleLine="true"
+                                android:textColor="@color/tinta"
+                                android:textColorHint="@color/cinza_calcada"
+                                android:textSize="17sp" />
+                        </LinearLayout>
+
+                        <ImageButton
+                            android:id="@+id/btnDestinoMapa"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="Marcar destino no mapa"
+                            android:src="@drawable/ic_mapa"
+                            app:tint="@color/azul_baia" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/txtDestino"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="38dp"
+                        android:textColor="@color/cinza_calcada"
+                        android:textSize="13sp"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="match_parent"
+                    android:background="@color/borda" />
+
+                <ImageButton
+                    android:id="@+id/btnInverter"
+                    android:layout_width="56dp"
+                    android:layout_height="match_parent"
+                    android:background="?attr/selectableItemBackground"
+                    android:contentDescription="Inverter origem e destino"
+                    android:src="@drawable/ic_inverter"
+                    app:tint="@color/azul_baia" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Quando você sai: "Sair agora" | "Escolher horário" -->
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/toggleHora"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            app:checkedButton="@+id/btnAgora"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <Button
+                android:id="@+id/btnAgora"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:text="Sair agora"
+                android:textAllCaps="false"
+                android:textSize="16sp" />
+
+            <Button
+                android:id="@+id/btnEscolherHora"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:text="Escolher horário"
+                android:textAllCaps="false"
+                android:textSize="16sp" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+
+        <!-- Empurra o botão principal para baixo em telas altas -->
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:minHeight="24dp" />
+
+        <TextView
+            android:id="@+id/txtStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:textColor="@color/poente"
+            android:textSize="15sp" />
+
+        <!-- Único botão primário da tela (altura mínima 52 dp) -->
+        <Button
+            android:id="@+id/btnBuscar"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="Buscar linhas"
+            android:textAllCaps="false"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            app:cornerRadius="16dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:text="Horários estimados com o histórico de viagens da Prefeitura. Não é tempo real."
+            android:textColor="@color/cinza_calcada"
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>

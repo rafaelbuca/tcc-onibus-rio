@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Topo da lista: resumo, "Como estimamos?" e avisos (dados antigos, noite). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="8dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/txtResumo"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/cinza_calcada"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/btnComoEstimamos"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:minHeight="40dp"
+            android:gravity="center_vertical"
+            android:paddingStart="8dp"
+            android:text="Como estimamos?"
+            android:textColor="@color/azul_baia"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/txtAvisoNoite"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_aviso"
+        android:drawablePadding="8dp"
+        android:padding="12dp"
+        android:textColor="@color/poente"
+        android:textSize="14sp"
+        android:visibility="gone"
+        android:drawableStart="@drawable/ic_alerta_p"
+        android:drawableTint="@color/poente" />
+
+    <TextView
+        android:id="@+id/txtAvisoDados"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_aviso"
+        android:drawablePadding="8dp"
+        android:padding="12dp"
+        android:textColor="@color/poente"
+        android:textSize="14sp"
+        android:visibility="gone"
+        android:drawableStart="@drawable/ic_relogio_p"
+        android:drawableTint="@color/poente" />
+</LinearLayout>

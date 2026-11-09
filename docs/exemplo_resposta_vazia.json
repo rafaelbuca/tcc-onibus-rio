@@ -1,0 +1,11 @@
+{
+  "gerado_em": "2026-11-05T08:00:00-03:00",
+  "dados_ate": "2026-10-23",
+  "consulta": {
+    "hora": "2026-11-05T08:00",
+    "tipo_dia": "Dia Útil"
+  },
+  "a_pe_min": 520,
+  "opcoes": [],
+  "mensagem": "Nenhuma linha direta liga a origem ao destino."
+}

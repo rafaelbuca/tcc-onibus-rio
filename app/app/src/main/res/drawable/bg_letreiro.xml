@@ -1,0 +1,5 @@
+<!-- Placa da linha (letreiro): fundo escuro, número amarelo. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/tinta" />
+    <corners android:radius="8dp" />
+</shape>

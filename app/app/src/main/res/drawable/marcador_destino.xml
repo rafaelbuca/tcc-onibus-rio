@@ -1,0 +1,7 @@
+<!-- Marcador de destino no mapa: quadrado escuro com borda branca. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp" android:height="28dp"
+    android:viewportWidth="28" android:viewportHeight="28">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M1,1h26v26h-26z" />
+    <path android:fillColor="#FF14202B" android:pathData="M4,4h20v20h-20z" />
+</vector>

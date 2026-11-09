@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.pyc
+data/raw/
+data/processed/
+*.parquet
+*.tmp
+# credenciais nunca vão para o repositório
+*.json
+!sql/*.json
+!docs/*.json
+!app/app/src/main/assets/*.json
+# Android Studio / Gradle
+**/.gradle/
+**/.idea/
+**/.kotlin/
+app/build/
+app/app/build/
+app/local.properties
+*.iml
+captures/

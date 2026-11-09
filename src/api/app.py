@@ -1,0 +1,168 @@
+"""
+API REST do serviço de busca (seção 8.3 do projeto).
+
+  GET /v1/saude                  estado do serviço e data dos dados
+  GET /v1/endereco               coordenada -> endereço aproximado
+  GET /v1/rotas                  opções de linhas diretas entre dois pontos
+  GET /v1/geocodificar?q=texto   endereço -> coordenadas (Nominatim, com cache)
+  GET /docs                      página interativa para testar (gerada pelo FastAPI)
+
+A lógica está toda em src/busca/motor.py; aqui só se recebem os parâmetros,
+chama-se o motor e devolve-se JSON.
+
+Executar (na raiz do repositório, com o modelo já publicado):
+  python src/api/app.py
+e abrir http://localhost:8000/docs no navegador. Para o celular alcançar o
+notebook na mesma rede Wi-Fi, use o IP do notebook (comando ipconfig no
+Windows), por exemplo http://192.168.0.10:8000.
+"""
+
+import json
+import os
+import sys
+import threading
+import time
+import urllib.parse
+import urllib.request
+from datetime import datetime
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Query
+
+RAIZ = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(RAIZ / "src"), str(RAIZ / "src" / "busca")]
+from motor import FUSO, Motor  # noqa: E402
+
+# Retângulo aproximado do município do Rio, para rejeitar coordenadas trocadas
+LAT_MIN, LAT_MAX, LON_MIN, LON_MAX = -23.10, -22.73, -43.80, -43.09
+
+app = FastAPI(title="TCC Ônibus Rio",
+              description="Linhas diretas e tempos estimados a partir do "
+                          "histórico aberto de viagens (DATA.RIO).",
+              version="0.1")
+_motor: Motor | None = None
+
+
+def motor() -> Motor:
+    global _motor
+    if _motor is None:
+        pasta = Path(os.environ.get("MODELO_DIR",
+                                    RAIZ / "data" / "processed" / "modelo"))
+        _motor = Motor.de_pasta(pasta)
+    return _motor
+
+
+def usar_motor(m: Motor) -> None:
+    """Troca o motor (usado nos testes e para recarregar um modelo novo)."""
+    global _motor
+    _motor = m
+
+
+def _validar(lat: float, lon: float, nome: str) -> None:
+    if not (LAT_MIN <= lat <= LAT_MAX and LON_MIN <= lon <= LON_MAX):
+        raise HTTPException(422, f"{nome} fora do município do Rio de Janeiro "
+                                 f"(lat {lat}, lon {lon}).")
+
+
+@app.get("/v1/saude")
+def saude():
+    m = motor().meta
+    return {"status": "ok", "dados_ate": m.get("dados_ate"),
+            "trajetos": m.get("trajetos"), "paradas": m.get("paradas"),
+            "agora": datetime.now(FUSO).isoformat(timespec="seconds")}
+
+
+@app.get("/v1/rotas")
+def rotas(origem_lat: float, origem_lon: float,
+          destino_lat: float, destino_lon: float,
+          hora: str | None = Query(None, description="ISO 8601, ex.: "
+                                   "2026-11-05T08:30; padrão: agora"),
+          n: int = Query(5, ge=1, le=10)):
+    _validar(origem_lat, origem_lon, "Origem")
+    _validar(destino_lat, destino_lon, "Destino")
+    quando = None
+    if hora:
+        try:
+            quando = datetime.fromisoformat(hora)
+        except ValueError:
+            raise HTTPException(422, "hora deve estar no formato ISO 8601, "
+                                     "ex.: 2026-11-05T08:30")
+        if quando.tzinfo is not None:
+            quando = quando.astimezone(FUSO).replace(tzinfo=None)
+    return motor().rotas(origem_lat, origem_lon, destino_lat, destino_lon,
+                         quando, n)
+
+
+# ------------------------------------------------------------ geocodificação
+# Nominatim (OpenStreetMap): política de uso pede no máximo 1 requisição por
+# segundo e identificação da aplicação. Respostas ficam em cache na memória.
+_cache: dict[str, list] = {}
+_trava = threading.Lock()
+_ultima = [0.0]
+NOMINATIM = "https://nominatim.openstreetmap.org/search"
+USER_AGENT = "tcc-onibus-rio/0.1 (trabalho academico, Universidade Veiga de Almeida)"
+
+
+NOMINATIM_REVERSO = "https://nominatim.openstreetmap.org/reverse"
+
+
+def _nominatim(url: str):
+    """GET no Nominatim respeitando 1 requisição por segundo."""
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with _trava:
+        espera = 1.0 - (time.time() - _ultima[0])
+        if espera > 0:
+            time.sleep(espera)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except Exception as e:  # rede, bloqueio ou serviço fora do ar
+            raise HTTPException(503, f"Geocodificação indisponível: {e}")
+        finally:
+            _ultima[0] = time.time()
+
+
+@app.get("/v1/geocodificar")
+def geocodificar(q: str = Query(..., min_length=3)):
+    chave = q.strip().lower()
+    if chave in _cache:
+        return {"consulta": q, "resultados": _cache[chave], "cache": True}
+    params = urllib.parse.urlencode({
+        "q": q, "format": "jsonv2", "limit": 5, "countrycodes": "br",
+        "viewbox": f"{LON_MIN},{LAT_MAX},{LON_MAX},{LAT_MIN}", "bounded": 1})
+    dados = _nominatim(f"{NOMINATIM}?{params}")
+    res = [{"nome": d.get("display_name"), "lat": float(d["lat"]),
+            "lon": float(d["lon"])} for d in dados]
+    _cache[chave] = res
+    return {"consulta": q, "resultados": res, "cache": False}
+
+
+def resumo_endereco(d: dict) -> str:
+    """Resposta do Nominatim reverso -> "Rua X, 123, Bairro" (o que houver)."""
+    a = d.get("address") or {}
+    rua = a.get("road") or a.get("pedestrian") or a.get("square")
+    numero = a.get("house_number")
+    bairro = (a.get("suburb") or a.get("neighbourhood") or a.get("city_district")
+              or a.get("quarter"))
+    partes = [p for p in (rua, numero if rua else None, bairro) if p]
+    if partes:
+        return ", ".join(partes)
+    nome = d.get("display_name") or ""
+    return ", ".join(x.strip() for x in nome.split(",")[:2])
+
+
+@app.get("/v1/endereco")
+def endereco(lat: float, lon: float):
+    """Coordenada -> endereço aproximado (para mostrar 'Perto de ...' no app)."""
+    chave = f"rev:{lat:.4f},{lon:.4f}"      # ~10 m: evita repetir a consulta
+    if chave not in _cache:
+        params = urllib.parse.urlencode({
+            "lat": lat, "lon": lon, "format": "jsonv2", "zoom": 18,
+            "addressdetails": 1})
+        _cache[chave] = resumo_endereco(_nominatim(f"{NOMINATIM_REVERSO}?{params}"))
+    return {"lat": lat, "lon": lon, "endereco": _cache[chave]}
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORTA", 8000)))

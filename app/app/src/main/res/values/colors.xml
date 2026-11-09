@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Paleta do conceito visual "Sinal" (tema claro, pensado para sol). -->
+<resources>
+    <color name="azul_baia">#0B3C5D</color>        <!-- primária: botões, trajeto do ônibus, links -->
+    <color name="amarelo_sinal">#FFC72C</color>    <!-- letreiro (número da linha); nunca texto sobre branco -->
+    <color name="tinta">#14202B</color>            <!-- texto principal, placa da linha, destino no mapa -->
+    <color name="cinza_calcada">#5A6672</color>    <!-- texto secundário, caminhada no mapa, selo Estimado -->
+    <color name="poente">#A8441F</color>           <!-- atenção: horário irregular, dado desatualizado -->
+    <color name="poente_fundo">#FBE9E2</color>
+    <color name="superficie">#FFFFFF</color>       <!-- cartões -->
+    <color name="fundo">#F2F5F7</color>            <!-- fundo de tela -->
+    <color name="selecionado">#E4EEF5</color>      <!-- item selecionado -->
+    <color name="borda">#D5DCE2</color>
+    <!-- Linha que separa opções em listas: Azul Baía bem claro -->
+    <color name="divisor_azul">#330B3C5D</color>
+</resources>

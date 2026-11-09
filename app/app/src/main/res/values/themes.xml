@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Tema base (telas com barra de título). -->
+    <style name="Tema" parent="Theme.Material3.Light">
+        <item name="colorPrimary">@color/azul_baia</item>
+        <item name="colorOnPrimary">@color/superficie</item>
+        <item name="colorSecondary">@color/amarelo_sinal</item>
+        <item name="colorOnSecondary">@color/tinta</item>
+        <!-- Item selecionado (ex.: "Sair agora"): azul-claro com texto escuro,
+             no lugar do roxo padrão do Material -->
+        <item name="colorSecondaryContainer">@color/selecionado</item>
+        <item name="colorOnSecondaryContainer">@color/tinta</item>
+        <!-- Cursor, seleção e controles ativos em azul (amarelo é só do letreiro) -->
+        <item name="colorControlActivated">@color/azul_baia</item>
+        <item name="colorAccent">@color/azul_baia</item>
+        <!-- Fundo do texto selecionado: azul translúcido, não o roxo padrão -->
+        <item name="android:textColorHighlight">#400B3C5D</item>
+        <item name="colorSurface">@color/superficie</item>
+        <!-- Fundo de janelas (diálogos) do Material 3: branco, sem o lilás padrão -->
+        <item name="colorSurfaceContainerHigh">@color/superficie</item>
+        <item name="colorSurfaceContainerHighest">@color/superficie</item>
+        <item name="colorOnSurface">@color/tinta</item>
+        <item name="colorOutline">@color/borda</item>
+        <item name="colorError">@color/poente</item>
+        <item name="android:colorBackground">@color/fundo</item>
+        <item name="android:textColorPrimary">@color/tinta</item>
+        <item name="android:textColorSecondary">@color/cinza_calcada</item>
+        <!-- No Android 15, apps com targetSdk 35 são desenhados até a borda da
+             tela e a barra de título cobria o conteúdo. Mantém o layout
+             tradicional (conteúdo abaixo das barras do sistema). -->
+        <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="35">true</item>
+    </style>
+
+    <!-- Tela de busca: sem barra de título (o cabeçalho é desenhado no layout). -->
+    <style name="Tema.SemBarra" parent="Tema">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+</resources>

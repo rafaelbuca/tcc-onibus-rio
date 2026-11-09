@@ -1,0 +1,9 @@
+<!-- Marcador de origem no mapa: anel escuro com borda branca para destacar do mapa. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="30dp" android:height="30dp"
+    android:viewportWidth="30" android:viewportHeight="30">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M1,15a14,14 0 1,0 28,0a14,14 0 1,0 -28,0" />
+    <path android:fillColor="#FFFFFFFF" android:strokeColor="#FF14202B" android:strokeWidth="3.5"
+        android:pathData="M5,15a10,10 0 1,0 20,0a10,10 0 1,0 -20,0" />
+    <path android:fillColor="#FF14202B" android:pathData="M10,15a5,5 0 1,0 10,0a5,5 0 1,0 -10,0" />
+</vector>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícone do app (camada da frente): o "S" do logo, em Tinta.
+     Desenhado a partir da letra S da fonte Inter Bold (licença OFL). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#14202B" android:pathData="M54.27 74C63.73 74 69.29 69.43 69.29 62.36C69.29 55.83 64.22 52.49 57.67 50.97L54.14 50.11C50.85 49.33 47.93 48.1 47.93 45.2C47.93 42.59 50.23 40.71 54.3 40.71C58.3 40.71 60.78 42.51 61.06 45.62H68.77C68.63 38.78 62.99 34 54.38 34C45.92 34 39.76 38.7 39.76 45.72C39.76 51.39 43.7 54.7 50.28 56.3L54.56 57.37C58.79 58.41 61.27 59.64 61.27 62.3C61.27 65.25 58.45 67.26 54.2 67.26C49.89 67.26 46.73 65.31 46.47 61.36H38.71C38.95 69.64 44.93 74 54.27 74Z" />
+</vector>

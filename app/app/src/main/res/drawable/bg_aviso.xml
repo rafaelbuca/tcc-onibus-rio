@@ -1,0 +1,5 @@
+<!-- Faixa de atenção (dado desatualizado, noite, horário irregular). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/poente_fundo" />
+    <corners android:radius="12dp" />
+</shape>
