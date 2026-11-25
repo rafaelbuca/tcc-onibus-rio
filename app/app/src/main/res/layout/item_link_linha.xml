@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Link discreto no detalhe, um por linha de ônibus da viagem: abre a folha com
+     a regularidade e os ônibus por hora. Fica em vermelho-poente só quando os
+     intervalos são irregulares na hora da viagem. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:drawableEnd="@drawable/ic_seta_direita"
+    android:drawablePadding="6dp"
+    android:drawableTint="@color/azul_baia"
+    android:gravity="center_vertical"
+    android:minHeight="44dp"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp"
+    android:textColor="@color/azul_baia"
+    android:textSize="14sp" />

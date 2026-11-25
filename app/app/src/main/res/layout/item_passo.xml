@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Um passo da viagem: ícone redondo com o conector até o próximo passo
+     (pontilhado = a pé, barra cheia = ônibus) e o texto ao lado. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:baselineAligned="false"
+    android:minHeight="56dp"
+    android:orientation="horizontal">
+
+    <FrameLayout
+        android:layout_width="40dp"
+        android:layout_height="match_parent">
+
+        <br.uva.tcconibus.Conector
+            android:id="@+id/conector"
+            android:layout_width="8dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="36dp"
+            android:importantForAccessibility="no" />
+
+        <ImageView
+            android:id="@+id/icone"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_gravity="center_horizontal|top"
+            android:background="@drawable/bg_icone_passo"
+            android:importantForAccessibility="no"
+            android:padding="7dp"
+            app:tint="@color/azul_baia" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingTop="6dp"
+        android:paddingBottom="20dp">
+
+        <TextView
+            android:id="@+id/txtTitulo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/tinta"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/txtDetalhe"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/cinza_calcada"
+            android:textSize="14sp" />
+    </LinearLayout>
+</LinearLayout>

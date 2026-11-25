@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Acompanhar o ônibus: mapa com o ônibus (GPS da Prefeitura), o ponto e o
+     rastro do caminho que falta; cartão no topo com o tempo que falta. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fundo">
+
+    <org.osmdroid.views.MapView
+        android:id="@+id/mapaAcomp"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="Mapa com o ônibus a caminho do ponto" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="12dp">
+
+        <ImageButton
+            android:id="@+id/btnVoltarAcomp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_botao_mapa"
+            android:contentDescription="Voltar"
+            android:elevation="2dp"
+            android:src="@drawable/ic_voltar"
+            app:tint="@color/tinta" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_cartao_acomp"
+            android:elevation="3dp"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                android:id="@+id/txtLinhaAcomp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/cinza_calcada"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/txtStatusAcomp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:accessibilityLiveRegion="polite"
+                android:text="Procurando ônibus…"
+                android:textColor="@color/tinta"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txtFaltaAcomp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/tinta"
+                android:textSize="14sp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/txtFonteAcomp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/cinza_calcada"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/btnProcurarAcomp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="?attr/selectableItemBackground"
+                android:minHeight="40dp"
+                android:gravity="center_vertical"
+                android:text="Procurar o próximo ônibus"
+                android:textColor="@color/azul_baia"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/btnCentralizarAcomp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="16dp"
+        android:background="@drawable/bg_botao_mapa"
+        android:contentDescription="Mostrar o ônibus e o ponto"
+        android:elevation="2dp"
+        android:src="@drawable/ic_enquadrar"
+        app:tint="@color/tinta" />
+</FrameLayout>

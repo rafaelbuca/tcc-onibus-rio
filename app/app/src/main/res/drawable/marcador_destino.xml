@@ -1,7 +1,15 @@
-<!-- Marcador de destino no mapa: quadrado escuro com borda branca. -->
+<!-- Destino no mapa ("você vai para cá"): alfinete azul do app com borda branca,
+     miolo amarelo do letreiro e sombra no chão. A ponta fica no ponto (âncora
+     embaixo: 44/48 da altura). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="28dp" android:height="28dp"
-    android:viewportWidth="28" android:viewportHeight="28">
-    <path android:fillColor="#FFFFFFFF" android:pathData="M1,1h26v26h-26z" />
-    <path android:fillColor="#FF14202B" android:pathData="M4,4h20v20h-20z" />
+    android:width="36dp" android:height="48dp"
+    android:viewportWidth="36" android:viewportHeight="48">
+    <path android:fillColor="#33000000"
+        android:pathData="M12,46a6,2 0 1,0 12,0a6,2 0 1,0 -12,0" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M18,1C8.6,1 1,8.6 1,18c0,12.2 14.6,26.3 15.2,26.9a2.6,2.6 0 0,0 3.6,0C20.4,44.3 35,30.2 35,18 35,8.6 27.4,1 18,1z" />
+    <path android:fillColor="#FF0B3C5D"
+        android:pathData="M18,3.5C10,3.5 3.5,10 3.5,18c0,10.4 12.3,22.9 14.5,25 2.2,-2.1 14.5,-14.6 14.5,-25C32.5,10 26,3.5 18,3.5z" />
+    <path android:fillColor="#FFFFC72C"
+        android:pathData="M11.5,18a6.5,6.5 0 1,0 13,0a6.5,6.5 0 1,0 -13,0" />
 </vector>

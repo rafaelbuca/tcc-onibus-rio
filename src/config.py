@@ -53,8 +53,11 @@ FRACAO_HORA_OPERACAO = 0.5
 INTERVALO_MAX_MIN = 120
 
 # ------------------------------------------------------------ busca (seção 7.7 e 7.8)
-RAIO_BUSCA_M = 500             # paradas a até 500 m da origem/destino...
+RAIO_BUSCA_M = 800             # paradas a até 800 m da origem/destino nas trocas de ônibus...
+RAIO_DIRETA_M = 800            # ...e nas linhas diretas (decisão de 15/11; antes 500 m, que
+                               # deixava de fora pontos logo depois da esquina)...
 RAIO_MAX_M = 1000              # ...ampliado para 1.000 m se não houver nenhuma linha direta
+RAIO_EXTRA_M = 1500            # ...e para 1.500 m só se não houver nenhuma opção (direta ou com troca)
 FATOR_DESVIO = 1.3             # distância em linha reta x 1,3 aproxima as ruas
 VELOCIDADE_CAMINHADA_MS = 1.25  # 4,5 km/h
 LIMITE_AVISO_CAMINHADA_M = 800  # caminhadas maiores são sinalizadas ao usuário
@@ -70,3 +73,50 @@ LIMIAR_FREQUENCIA_MIN = 30
 UTC_OFFSET_HORAS = -3
 # Opções com espera acima disto (min) não são sugeridas
 ESPERA_MAX_MIN = 120
+# Regularidade dos intervalos (CV = desvio-padrão / média dos intervalos na hora).
+# Pela equação da espera, E[W] = (H/2)(1 + CV²): com CV <= 0,5 a espera fica no
+# máximo 25% acima da de ônibus perfeitamente espaçados ("regular"); com CV > 1
+# ela passa do dobro ("irregular"); entre os dois, "pouco regular".
+CV_REGULAR = 0.5
+CV_IRREGULAR = 1.0
+# Variabilidade do tempo no ônibus: largura relativa da faixa típica,
+# (p75 - p25) / mediana, comparada com a de todos os trajetos e horas do modelo.
+# Os 25% mais estreitos da rede são "estável"; os 25% mais largos, "alta"
+# (só se a faixa do trecho tiver pelo menos VARIACAO_MIN_ALTA_MIN minutos, para
+# não alarmar por 2 ou 3 minutos em trechos curtos). O resto não ganha rótulo.
+QUANTIL_VARIABILIDADE = 0.25
+VARIACAO_MIN_ALTA_MIN = 5
+
+# "Dia ruim" (para chegar com folga): tempo no ônibus no percentil 90 do
+# histórico. Se o modelo publicado ainda não tem p90, aproxima pela
+# distribuição normal: p90 ~ mediana + 1,9 x (p75 - mediana)  (z90/z75 = 1,28/0,67).
+FATOR_P90_PELO_P75 = 1.9
+# Espera num dia ruim: percentil 90 da espera de quem chega ao acaso no ponto.
+# Ônibus em intervalos iguais (CV = 0): espera uniforme, p90 = 0,9 H = 1,8 x E[W].
+# Chegadas ao acaso (CV = 1): espera exponencial, p90 = ln(10) E[W] = 2,3 x E[W].
+# Entre os dois, interpola pelo CV^2 da linha naquela hora.
+FATOR_ESPERA_P90_REGULAR = 1.8
+FATOR_ESPERA_P90_ALEATORIO = 2.3
+# "Chegar até": a 1ª busca sai este tanto antes da hora de chegada; a 2ª,
+# já com o tempo da melhor opção.
+CHEGAR_ATE_PRIMEIRA_BUSCA_MIN = 60
+
+# ------------------------------------------------------------ baldeação (uma troca)
+# Só é procurada quando não há nenhuma linha direta.
+RAIO_BALDEACAO_M = 300         # distância máxima a pé entre o ponto onde se desce e o próximo
+N_CANDIDATOS_BALDEACAO = 60    # pares de linhas avaliados em detalhe (após a pré-seleção; 40 até 15/11)
+VELOCIDADE_ONIBUS_PRE_MS = 4.2  # ~15 km/h, só para a pré-seleção (não aparece ao usuário)
+
+# ------------------------------------------------------------ tempo real
+# Feed GTFS-Realtime de posição dos ônibus da SMTR (beta, sem chave, CC BY 4.0).
+URL_POSICOES_ONIBUS = "https://dados.mobilidade.rio/gtfs/realtime/onibus/vehicle-positions"
+CACHE_POSICOES_S = 20          # no máximo 3 consultas por minuto ao feed (limite: 60)
+IDADE_MAX_POSICAO_S = 180      # posição mais velha que isso é ignorada
+DIST_MAX_TRAJETO_M = 80        # ônibus a mais disso do traçado não está nesse trajeto
+DIST_NO_PONTO_M = 100          # a menos disso do ponto: "Está no ponto"
+JANELA_VELOCIDADE_S = 300      # velocidade real do ônibus: o que ele andou nos últimos 5 min
+MIN_OBSERVACAO_S = 90          # com menos que isso de observação, usa só a velocidade típica
+PESO_TOTAL_REAL_S = 180        # a partir de 3 min de observação, usa só a velocidade real
+VEL_REAL_MIN_FATOR = 0.3       # a velocidade real fica entre 30% e 200% da típica
+VEL_REAL_MAX_FATOR = 2.0       # (evita tempo "infinito" com o ônibus parado num sinal)
+

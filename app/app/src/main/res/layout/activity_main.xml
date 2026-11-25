@@ -27,7 +27,7 @@
                 android:gravity="center"
                 android:importantForAccessibility="no"
                 android:text="S"
-                android:textColor="@color/tinta"
+                android:textColor="@color/sobre_amarelo"
                 android:textSize="24sp"
                 android:textStyle="bold" />
 
@@ -276,6 +276,79 @@
                 android:textAllCaps="false"
                 android:textSize="16sp" />
         </com.google.android.material.button.MaterialButtonToggleGroup>
+
+        <!-- Acesso discreto aos lugares salvos e às últimas buscas (abre uma folha) -->
+        <TextView
+            android:id="@+id/btnLugares"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="?attr/selectableItemBackground"
+            android:drawableStart="@drawable/ic_estrela"
+            android:drawablePadding="8dp"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:paddingEnd="8dp"
+            android:text="Lugares salvos e buscas recentes"
+            android:textColor="@color/azul_baia"
+            android:textSize="15sp" />
+
+        <!-- Assistente por regras (abre a conversa) -->
+        <TextView
+            android:id="@+id/btnSinalzinho"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:drawableStart="@drawable/sinalzinho_cabeca"
+            android:drawablePadding="8dp"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:paddingEnd="8dp"
+            android:text="Pergunte ao Sinalzinho"
+            android:textColor="@color/azul_baia"
+            android:textSize="15sp" />
+
+        <!-- Rotina: "Indo para Casa? O 457 chega ao seu ponto em ~5 min."
+             Só aparece quando o histórico mostra esse costume neste horário. -->
+        <LinearLayout
+            android:id="@+id/cartaoRotina"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_cartao_resumo"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/sinalzinho_cabeca" />
+
+            <TextView
+                android:id="@+id/txtRotina"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:accessibilityLiveRegion="polite"
+                android:textColor="@color/tinta"
+                android:textSize="14sp" />
+
+            <ImageButton
+                android:id="@+id/btnFecharRotina"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Fechar aviso"
+                android:src="@drawable/ic_fechar"
+                app:tint="@color/cinza_calcada" />
+        </LinearLayout>
 
         <!-- Empurra o botão principal para baixo em telas altas -->
         <Space

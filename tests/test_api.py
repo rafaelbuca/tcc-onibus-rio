@@ -73,3 +73,15 @@ def test_endereco_usa_cache(cliente, monkeypatch):
         r = cliente.get("/v1/endereco", params={"lat": -22.9021, "lon": -43.2799})
         assert r.status_code == 200 and r.json()["endereco"] == "Rua Dias da Cruz, Méier"
     assert len(chamadas) == 1
+
+
+def test_tempo_real_sem_feed(cliente, tmp_path):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src" / "tempo_real"))
+    from onibus import TempoReal
+
+    def falha():
+        raise OSError("sem rede")
+    api.usar_tempo_real(TempoReal(api.motor(), tmp_path, baixar=falha))
+    r = cliente.get("/v1/tempo-real/proximo", params={"shape_id": "S1", "stop_id": "B"})
+    assert r.status_code == 200
+    assert r.json()["status"] == "indisponivel" and "SMTR" in r.json()["fonte"]

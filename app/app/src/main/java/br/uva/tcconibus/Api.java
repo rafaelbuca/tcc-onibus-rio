@@ -96,13 +96,30 @@ public final class Api {
      *  @param hora "AAAA-MM-DDTHH:MM" ou null para "agora" */
     public static void rotas(Context c, double oLat, double oLon, double dLat, double dLon,
                              String hora, Retorno<String> r) {
+        rotas(c, oLat, oLon, dLat, dLon, hora, null, r);
+    }
+
+    /** Igual, com "chegar até" ("AAAA-MM-DDTHH:MM"): cada opção traz a hora de sair. */
+    public static void rotas(Context c, double oLat, double oLon, double dLat, double dLon,
+                             String hora, String chegarAte, Retorno<String> r) {
         // Locale.US: ponto como separador decimal (em pt-BR seria vírgula)
         String url = String.format(Locale.US,
                 "%s/v1/rotas?origem_lat=%.6f&origem_lon=%.6f&destino_lat=%.6f&destino_lon=%.6f&n=5",
                 urlBase(c), oLat, oLon, dLat, dLon);
         if (hora != null) url += "&hora=" + codificar(hora);
+        if (chegarAte != null) url += "&chegar_ate=" + codificar(chegarAte);
         final String u = url;
         executar(r, () -> get(u));
+    }
+
+    /** GET /v1/tempo-real/proximo: próximo ônibus do trajeto até o ponto, pelo GPS de agora. */
+    public static void proximoOnibus(Context c, String shapeId, String stopId, int aposMin,
+                                     String veiculo, boolean caminho, Retorno<JSONObject> r) {
+        String url = urlBase(c) + "/v1/tempo-real/proximo?shape_id=" + codificar(shapeId)
+                + "&stop_id=" + codificar(stopId) + "&apos_min=" + aposMin
+                + (veiculo != null ? "&veiculo=" + codificar(veiculo) : "")
+                + (caminho ? "&caminho=true" : "");
+        executar(r, () -> new JSONObject(get(url)));
     }
 
     /** GET /v1/endereco: coordenada -> endereço aproximado ("Rua X, Bairro"). */

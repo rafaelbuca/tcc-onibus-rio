@@ -5,10 +5,20 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Lembrete de saída: notificação local (Android 13+ pede permissão) e
+         alarme no horário exato. USE_EXACT_ALARM vem concedida na instalação
+         (Android 13+); SCHEDULE_EXACT_ALARM cobre o Android 12. Sem alarme exato,
+         o Android pode adiar o aviso por muitos minutos. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
 
     <!-- usesCleartextTraffic: a API roda no notebook por HTTP (sem HTTPS) na
          rede local. Aceitável para a demonstração acadêmica. -->
     <application
+        android:name=".SinalApp"
         android:allowBackup="false"
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
@@ -30,7 +40,23 @@
             android:name=".ResultadosActivity"
             android:exported="false"
             android:theme="@style/Tema.SemBarra" />
-        <activity android:name=".DetalheActivity" android:exported="false" />
-        <activity android:name=".EscolherNoMapaActivity" android:exported="false" />
+        <activity
+            android:name=".DetalheActivity"
+            android:exported="false"
+            android:theme="@style/Tema.SemBarra" />
+        <activity
+            android:name=".EscolherNoMapaActivity"
+            android:exported="false"
+            android:theme="@style/Tema.SemBarra" />
+        <activity
+            android:name=".AcompanharActivity"
+            android:exported="false"
+            android:theme="@style/Tema.SemBarra" />
+        <activity
+            android:name=".SinalzinhoActivity"
+            android:exported="false"
+            android:theme="@style/Tema.SemBarra"
+            android:windowSoftInputMode="adjustResize" />
+        <receiver android:name=".LembreteReceiver" android:exported="false" />
     </application>
 </manifest>

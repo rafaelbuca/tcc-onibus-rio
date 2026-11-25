@@ -1,0 +1,6 @@
+<!-- Alça da folha inferior (indica que dá para arrastar). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/borda" />
+    <corners android:radius="2dp" />
+    <size android:width="40dp" android:height="4dp" />
+</shape>

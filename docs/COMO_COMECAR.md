@@ -1,4 +1,4 @@
-# Como começar a trabalhar no projeto
+﻿# Como começar a trabalhar no projeto
 
 Guia para um integrante que vai usar um computador novo (Windows) e continuar
 do ponto em que o projeto está. Leva uns 30 minutos.
@@ -21,7 +21,7 @@ Para saber o que falta e por onde continuar, leia `docs/PASSAGEM_DE_BASTAO.md`.
 
 Para entender o projeto, leia nesta ordem: `README.md`,
 `docs/relatorio_viabilidade.md` (todas as decisões e resultados, seção por
-seção)
+seção).
 
 ---
 

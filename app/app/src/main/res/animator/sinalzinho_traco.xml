@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tracinhos de velocidade piscando. -->
+<objectAnimator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:propertyName="strokeAlpha" android:valueFrom="0.1" android:valueTo="0.6"
+    android:duration="150" android:repeatCount="infinite" android:repeatMode="reverse"
+    android:interpolator="@android:interpolator/accelerate_decelerate" />

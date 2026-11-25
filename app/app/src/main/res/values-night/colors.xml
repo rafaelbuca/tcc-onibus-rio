@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tema escuro do Sinal: azul-noite (não preto puro), texto claro e primária
+     clara. Contrastes de texto medidos contra o fundo e a superfície:
+     tinta 15:1, cinza_calcada 7:1, azul_baia 9:1, poente 6:1 (WCAG AA >= 4,5:1).
+     Elevação por tom (superfície mais clara que o fundo), não por sombra. -->
+<resources>
+    <color name="azul_baia">#8CC8EA</color>
+    <color name="sobre_primaria">#0F1821</color>   <!-- o botão primário inverte: fundo claro, texto escuro -->
+    <color name="amarelo_sinal">#FFC72C</color>
+    <color name="sobre_amarelo">#14202B</color>    <!-- "S" do logo sobre o amarelo: escuro nos dois temas -->
+    <color name="tinta">#EEF2F5</color>
+    <color name="cinza_calcada">#A3AFBA</color>
+    <color name="poente">#FF9B73</color>
+    <color name="poente_fundo">#2A1F1A</color>
+    <color name="superficie">#172430</color>
+    <color name="fundo">#0F1821</color>
+    <color name="selecionado">#1A3346</color>
+    <color name="borda">#2E4152</color>
+    <color name="divisor_azul">#338CC8EA</color>
+    <color name="placa">#0A1016</color>
+    <color name="placa_borda">#4A6175</color>
+    <color name="barra_ape">#7A8EA0</color>
+    <color name="contorno_trajeto">#0F1821</color>
+    <color name="realce">#408CC8EA</color>
+</resources>

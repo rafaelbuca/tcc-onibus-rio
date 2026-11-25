@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Piscada: os olhos achatam e voltam, logo depois do aceno. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:ordering="sequentially">
+    <objectAnimator android:propertyName="scaleY" android:valueFrom="1" android:valueTo="1"
+        android:duration="1450" />
+    <objectAnimator android:propertyName="scaleY" android:valueFrom="1" android:valueTo="0.1"
+        android:duration="90" />
+    <objectAnimator android:propertyName="scaleY" android:valueFrom="0.1" android:valueTo="1"
+        android:duration="120" />
+</set>

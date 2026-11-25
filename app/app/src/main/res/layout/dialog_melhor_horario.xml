@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Folha "Qual o melhor horário para pegar a linha X?": tempo no ônibus no
+     trecho da viagem (do embarque à descida) em cada hora do dia, pelo histórico. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/superficie"
+    android:orientation="vertical"
+    android:paddingStart="20dp"
+    android:paddingTop="20dp"
+    android:paddingEnd="20dp"
+    android:paddingBottom="24dp">
+
+    <TextView
+        android:id="@+id/txtTituloMelhor"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityHeading="true"
+        android:textColor="@color/tinta"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/txtSubtituloMelhor"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textColor="@color/cinza_calcada"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/txtTempoDia"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:textColor="@color/tinta"
+        android:textSize="15sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:letterSpacing="0.06"
+        android:text="TEMPO NO ÔNIBUS EM CADA HORA"
+        android:textColor="@color/cinza_calcada"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <br.uva.tcconibus.BarrasHoras
+        android:id="@+id/graficoTempo"
+        android:layout_width="match_parent"
+        android:layout_height="110dp"
+        android:layout_marginTop="10dp"
+        android:importantForAccessibility="no" />
+
+    <!-- Melhor hora de cada período: a de menor tempo no ônibus -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:letterSpacing="0.06"
+        android:text="MELHORES HORÁRIOS"
+        android:textColor="@color/cinza_calcada"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Manhã (6h às 11h)"
+                android:textColor="@color/cinza_calcada"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/txtManha"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/tinta"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Tarde (12h às 17h)"
+                android:textColor="@color/cinza_calcada"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/txtTarde"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/tinta"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Noite (18h às 23h)"
+                android:textColor="@color/cinza_calcada"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/txtNoite"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/tinta"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Do seu ponto de embarque até o de descida, pelo histórico de viagens das últimas 8 semanas. Conta só o tempo dentro do ônibus; a espera depende de quantos ônibus passam."
+        android:textColor="@color/cinza_calcada"
+        android:textSize="13sp" />
+</LinearLayout>

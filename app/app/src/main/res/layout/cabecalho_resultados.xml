@@ -34,6 +34,36 @@
             android:textStyle="bold" />
     </LinearLayout>
 
+    <!-- Nada perto: a busca ampliou o raio para 1,5 km -->
+    <TextView
+        android:id="@+id/txtAvisoRaio"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_aviso"
+        android:drawableStart="@drawable/ic_alerta_p"
+        android:drawablePadding="8dp"
+        android:drawableTint="@color/poente"
+        android:padding="12dp"
+        android:textColor="@color/poente"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
+    <!-- Sem linha direta: as opções abaixo têm uma troca de ônibus -->
+    <TextView
+        android:id="@+id/txtAvisoBaldeacao"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_info"
+        android:drawableStart="@drawable/ic_info"
+        android:drawablePadding="8dp"
+        android:drawableTint="@color/azul_baia"
+        android:padding="12dp"
+        android:textColor="@color/tinta"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
     <TextView
         android:id="@+id/txtAvisoNoite"
         android:layout_width="match_parent"

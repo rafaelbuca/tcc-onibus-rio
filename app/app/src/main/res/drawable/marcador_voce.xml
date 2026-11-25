@@ -1,0 +1,8 @@
+<!-- "Você está aqui" no mapa de escolha: ponto azul com halo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp" android:height="28dp"
+    android:viewportWidth="28" android:viewportHeight="28">
+    <path android:fillColor="#332B7FD9" android:pathData="M0,14a14,14 0 1,0 28,0a14,14 0 1,0 -28,0" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M7,14a7,7 0 1,0 14,0a7,7 0 1,0 -14,0" />
+    <path android:fillColor="#FF2B7FD9" android:pathData="M9,14a5,5 0 1,0 10,0a5,5 0 1,0 -10,0" />
+</vector>

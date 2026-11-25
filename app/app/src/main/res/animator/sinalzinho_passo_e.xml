@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Perna esquerda: sobe com um chutinho para fora e desce, sem parar. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android">
+    <objectAnimator android:propertyName="translateY" android:valueFrom="0" android:valueTo="-12"
+        android:duration="180" android:repeatCount="infinite" android:repeatMode="reverse"
+        android:interpolator="@android:interpolator/accelerate_decelerate" />
+    <objectAnimator android:propertyName="rotation" android:valueFrom="0" android:valueTo="16"
+        android:duration="180" android:repeatCount="infinite" android:repeatMode="reverse"
+        android:interpolator="@android:interpolator/accelerate_decelerate" />
+</set>

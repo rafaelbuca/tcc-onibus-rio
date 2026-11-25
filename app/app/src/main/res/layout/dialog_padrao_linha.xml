@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Folha "Como a linha costuma passar": regularidade dos intervalos na hora da
+     viagem e ônibus por hora ao longo do dia, pelo histórico. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/superficie"
+    android:orientation="vertical"
+    android:paddingStart="20dp"
+    android:paddingTop="20dp"
+    android:paddingEnd="20dp"
+    android:paddingBottom="24dp">
+
+    <TextView
+        android:id="@+id/txtTituloPadrao"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityHeading="true"
+        android:textColor="@color/tinta"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/txtSubtituloPadrao"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textColor="@color/cinza_calcada"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/txtRegularidade"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:textColor="@color/tinta"
+        android:textSize="15sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:letterSpacing="0.06"
+        android:text="ÔNIBUS POR HORA AO LONGO DO DIA"
+        android:textColor="@color/cinza_calcada"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <br.uva.tcconibus.BarrasHoras
+        android:id="@+id/graficoHoras"
+        android:layout_width="match_parent"
+        android:layout_height="110dp"
+        android:layout_marginTop="10dp"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        android:id="@+id/txtHoraViagem"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="@color/tinta"
+        android:textSize="14sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Pelo histórico de viagens das últimas 8 semanas. É o costume da linha, não um horário garantido."
+        android:textColor="@color/cinza_calcada"
+        android:textSize="13sp" />
+</LinearLayout>

@@ -1,9 +1,13 @@
-<!-- Marcador de origem no mapa: anel escuro com borda branca para destacar do mapa. -->
+<!-- Origem no mapa ("você sai daqui"): bonequinho caminhando, branco, num círculo
+     azul do app com borda branca e sombra suave. Âncora: centro. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="30dp" android:height="30dp"
-    android:viewportWidth="30" android:viewportHeight="30">
-    <path android:fillColor="#FFFFFFFF" android:pathData="M1,15a14,14 0 1,0 28,0a14,14 0 1,0 -28,0" />
-    <path android:fillColor="#FFFFFFFF" android:strokeColor="#FF14202B" android:strokeWidth="3.5"
-        android:pathData="M5,15a10,10 0 1,0 20,0a10,10 0 1,0 -20,0" />
-    <path android:fillColor="#FF14202B" android:pathData="M10,15a5,5 0 1,0 10,0a5,5 0 1,0 -10,0" />
+    android:width="38dp" android:height="38dp"
+    android:viewportWidth="38" android:viewportHeight="38">
+    <path android:fillColor="#26000000" android:pathData="M2,20a17,17 0 1,0 34,0a17,17 0 1,0 -34,0" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M2,18a17,17 0 1,0 34,0a17,17 0 1,0 -34,0" />
+    <path android:fillColor="#FF0B3C5D" android:pathData="M4.5,18a14.5,14.5 0 1,0 29,0a14.5,14.5 0 1,0 -29,0" />
+    <group android:translateX="7.6" android:translateY="6.4" android:scaleX="0.95" android:scaleY="0.95">
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M13.5,5.5c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM9.8,8.9L7,23h2.1l1.8,-8 2.1,2v6h2v-7.5l-2.1,-2 0.6,-3C14.8,12 16.8,13 19,13v-2c-1.9,0 -3.5,-1 -4.3,-2.4l-1,-1.6c-0.4,-0.6 -1,-1 -1.7,-1 -0.3,0 -0.5,0.1 -0.8,0.1L6,8.3V13h2V9.6l1.8,-0.7" />
+    </group>
 </vector>

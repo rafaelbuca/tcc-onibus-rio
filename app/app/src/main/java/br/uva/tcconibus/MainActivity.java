@@ -2,6 +2,7 @@ package br.uva.tcconibus;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -21,7 +22,10 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResult;
@@ -31,8 +35,12 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -68,6 +76,10 @@ public class MainActivity extends AppCompatActivity {
     private double[] origem;       // {lat, lon}; null = ainda não resolvida
     private double[] destino;
     private Integer hora, minuto;  // null = sair agora
+    /** true: a hora escolhida é a de CHEGAR (busca "chegar até"). */
+    private boolean chegar;
+    /** Dia escolhido (meia-noite), ou null = hoje. Só vale com hora != null. */
+    private Calendar dia;
     private boolean localParaOrigem;
     private boolean preenchendo;   // texto escrito pelo próprio app (não invalida o ponto)
     private Runnable aposLocalizacao;
@@ -111,6 +123,10 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btnDestinoMapa).setOnClickListener(v -> abrirMapa(false));
         findViewById(R.id.btnInverter).setOnClickListener(v -> inverter());
         findViewById(R.id.btnInfo).setOnClickListener(v -> abrirConfiguracoes());
+        findViewById(R.id.btnLugares).setOnClickListener(v -> abrirLugares());
+        findViewById(R.id.btnSinalzinho).setOnClickListener(v ->
+                startActivity(new Intent(this, SinalzinhoActivity.class)));
+        findViewById(R.id.btnFecharRotina).setOnClickListener(v -> fecharRotina());
         btnEscolherHora.setOnClickListener(v -> escolherHora());
         btnBuscar.setOnClickListener(v -> buscarRotas());
         toggleHora.addOnButtonCheckedListener((grupo, id, marcado) -> {
@@ -296,6 +312,12 @@ public class MainActivity extends AppCompatActivity {
     private void abrirMapa(boolean paraOrigem) {
         Intent i = new Intent(this, EscolherNoMapaActivity.class);
         i.putExtra("titulo", paraOrigem ? "De onde você sai?" : "Para onde você vai?");
+        i.putExtra("origem", paraOrigem);
+        double[] atual = paraOrigem ? origem : destino;       // abre já no ponto escolhido
+        if (atual != null) {
+            i.putExtra("lat", atual[0]);
+            i.putExtra("lon", atual[1]);
+        }
         (paraOrigem ? mapaOrigem : mapaDestino).launch(i);
     }
 
@@ -417,35 +439,80 @@ public class MainActivity extends AppCompatActivity {
     }
 
     // ------------------------------------------------------------ horário
+    /**
+     * "Escolher horário" pede o dia e depois a hora. O dia vem com atalhos
+     * (Hoje / Amanhã / Outro dia...); "Outro dia" abre o calendário. Nada muda
+     * até a hora ser escolhida: desistir no meio mantém o que estava antes.
+     * O dia importa porque a estimativa depende do tipo de dia (útil, sábado,
+     * domingo ou feriado): às 8h de domingo passam outras linhas que às 8h de
+     * segunda.
+     */
     private void escolherHora() {
+        String[] atalhos = {"Sair hoje", "Sair amanhã", "Sair outro dia...",
+                "Chegar até... (hoje)", "Chegar até... (amanhã)"};
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Quando?")
+                .setItems(atalhos, (d, i) -> {
+                    if (i == 2) {
+                        escolherOutroDia();
+                    } else {
+                        Calendar c = Texto.diaDeHoje();
+                        c.add(Calendar.DAY_OF_MONTH, i == 1 || i == 4 ? 1 : 0);
+                        escolherHoraDoDia(c, i >= 3);
+                    }
+                })
+                .setOnCancelListener(d -> atualizarHora())
+                .show();
+    }
+
+    private void escolherOutroDia() {
+        Calendar base = dia != null ? dia : Texto.diaDeHoje();
+        DatePickerDialog dlg = new DatePickerDialog(this, (v, a, m, dd) -> {
+            Calendar c = Texto.diaDeHoje();
+            c.set(a, m, dd);
+            escolherHoraDoDia(c, false);
+        }, base.get(Calendar.YEAR), base.get(Calendar.MONTH), base.get(Calendar.DAY_OF_MONTH));
+        dlg.getDatePicker().setMinDate(Texto.diaDeHoje().getTimeInMillis());
+        dlg.setOnCancelListener(d -> atualizarHora());
+        dlg.show();
+    }
+
+    private void escolherHoraDoDia(Calendar escolhido, boolean paraChegar) {
         Calendar agora = Calendar.getInstance();
         int h = hora != null ? hora : agora.get(Calendar.HOUR_OF_DAY);
         int m = minuto != null ? minuto : agora.get(Calendar.MINUTE);
         TimePickerDialog dlg = new TimePickerDialog(this, (v, hh, mm) -> {
             hora = hh;
             minuto = mm;
+            chegar = paraChegar;
+            dia = Texto.ehHoje(escolhido) ? null : escolhido;
             atualizarHora();
         }, h, m, true);
-        // Se a pessoa desistir sem escolher, volta para "Sair agora"
+        // Se a pessoa desistir sem escolher, fica como estava
         dlg.setOnCancelListener(d -> atualizarHora());
         dlg.show();
     }
 
     private void atualizarHora() {
+        // um dia que já passou (app aberto de um dia para o outro) volta a ser hoje
+        if (dia != null && dia.before(Texto.diaDeHoje())) dia = null;
         if (hora == null) {
+            chegar = false;
             btnEscolherHora.setText("Escolher horário");
             toggleHora.check(R.id.btnAgora);
         } else {
-            btnEscolherHora.setText(String.format(Locale.US, "Sair às %02dh%02d", hora, minuto));
+            btnEscolherHora.setText(chegar ? Texto.botaoChegada(dia, hora, minuto)
+                    : Texto.botaoSaida(dia, hora, minuto));
             toggleHora.check(R.id.btnEscolherHora);
         }
     }
 
-    /** "AAAA-MM-DDTHH:MM" de hoje no horário escolhido, ou null para "agora". */
+    /** "AAAA-MM-DDTHH:MM" do dia e horário escolhidos, ou null para "agora". */
     private String horaIso() {
         if (hora == null) return null;
-        String hoje = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
-        return hoje + String.format(Locale.US, "T%02d:%02d", hora, minuto);
+        Date d = (dia != null ? dia : Texto.diaDeHoje()).getTime();
+        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(d)
+                + String.format(Locale.US, "T%02d:%02d", hora, minuto);
     }
 
     // ------------------------------------------------------------ busca
@@ -484,9 +551,18 @@ public class MainActivity extends AppCompatActivity {
 
     private void chamarApi() {
         final double[] o = origem, d = destino;
-        Api.rotas(this, o[0], o[1], d[0], d[1], horaIso(), new Api.Retorno<String>() {
+        // Para o histórico: com a localização atual, guarda só que foi "aqui"
+        final Lugares.Busca busca = new Lugares.Busca(
+                origemGpsEm > 0 ? null
+                        : new Lugares.Lugar(nome(true), visivel(txtOrigem), o[0], o[1]),
+                new Lugares.Lugar(nome(false), visivel(txtDestino), d[0], d[1]));
+        // "chegar até": a hora escolhida vai como chegar_ate e a saída fica com a API
+        String iso = horaIso();
+        Api.rotas(this, o[0], o[1], d[0], d[1], chegar ? null : iso, chegar ? iso : null,
+                new Api.Retorno<String>() {
             @Override public void ok(String json) {
                 fimBusca();
+                Lugares.registrarBusca(MainActivity.this, busca);
                 abrirResultados(json, o, d,
                         nome(true), nome(false));
             }
@@ -497,9 +573,247 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    // ------------------------------------------------------------ lugares
+    /** Folha com os lugares salvos e as últimas buscas. */
+    private void abrirLugares() {
+        BottomSheetDialog folha = new BottomSheetDialog(this);
+        View v = getLayoutInflater().inflate(R.layout.dialog_lugares, null);
+        preencherLugares(folha, v);
+        folha.setContentView(v);
+        folha.show();
+    }
+
+    private void preencherLugares(BottomSheetDialog folha, View v) {
+        LinearLayout fav = v.findViewById(R.id.listaFavoritos);
+        fav.removeAllViews();
+        List<Lugares.Lugar> favoritos = Lugares.favoritos(this);
+        for (int i = 0; i < favoritos.size(); i++) {
+            Lugares.Lugar l = favoritos.get(i);
+            View linha = linhaLugar(fav, R.drawable.ic_estrela, l.nome, l.detalhe, i == 0);
+            linha.setOnClickListener(x -> {
+                definir(false, l.lat, l.lon, l.nome, l.detalhe);
+                txtStatus.setText("");
+                folha.dismiss();
+            });
+            linha.setOnLongClickListener(x -> {
+                confirmarRemocao(folha, v, l);
+                return true;
+            });
+            fav.addView(linha);
+        }
+        v.findViewById(R.id.txtSemFavoritos)
+                .setVisibility(favoritos.isEmpty() ? View.VISIBLE : View.GONE);
+
+        TextView salvar = v.findViewById(R.id.btnSalvarDestino);
+        if (destino != null) {
+            salvar.setText("Salvar o destino atual (" + curto(nome(false)) + ")");
+            salvar.setOnClickListener(x -> escolherNomeFavorito(folha, v));
+            salvar.setVisibility(View.VISIBLE);
+        } else {
+            salvar.setVisibility(View.GONE);
+        }
+
+        LinearLayout rec = v.findViewById(R.id.listaRecentes);
+        rec.removeAllViews();
+        List<Lugares.Busca> recentes = Lugares.recentes(this);
+        for (int i = 0; i < recentes.size(); i++) {
+            Lugares.Busca b = recentes.get(i);
+            String de = b.origemGps() ? MINHA_LOCALIZACAO : b.origem.nome;
+            View linha = linhaLugar(rec, R.drawable.ic_relogio, de + " → " + b.destino.nome,
+                    "", i == 0);
+            linha.setOnClickListener(x -> {
+                repetirBusca(b);
+                folha.dismiss();
+            });
+            rec.addView(linha);
+        }
+        v.findViewById(R.id.txtSemRecentes)
+                .setVisibility(recentes.isEmpty() ? View.VISIBLE : View.GONE);
+        View limpar = v.findViewById(R.id.btnLimparRecentes);
+        limpar.setVisibility(recentes.isEmpty() ? View.GONE : View.VISIBLE);
+        limpar.setOnClickListener(x -> {
+            Lugares.limparRecentes(this);
+            preencherLugares(folha, v);
+        });
+    }
+
+    /** Uma linha da folha, no mesmo visual da lista de endereços. */
+    private View linhaLugar(LinearLayout pai, int icone, String titulo, String detalhe,
+                            boolean primeira) {
+        View v = getLayoutInflater().inflate(R.layout.item_endereco, pai, false);
+        ((TextView) v.findViewById(R.id.txtTitulo)).setText(titulo);
+        TextView det = v.findViewById(R.id.txtDetalhe);
+        det.setText(detalhe);
+        det.setVisibility(detalhe.isEmpty() ? View.GONE : View.VISIBLE);
+        ImageView img = v.findViewById(R.id.imgPonto);
+        img.setImageResource(icone);
+        if (icone == R.drawable.ic_relogio) {
+            img.setColorFilter(ContextCompat.getColor(this, R.color.cinza_calcada));
+        }
+        v.findViewById(R.id.divisor).setVisibility(primeira ? View.GONE : View.VISIBLE);
+        return v;
+    }
+
+    private void escolherNomeFavorito(BottomSheetDialog folha, View v) {
+        String[] nomes = {"Casa", "Trabalho", "Faculdade", "Outro nome…"};
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Salvar como")
+                .setItems(nomes, (d, i) -> {
+                    if (i < 3) salvarFavorito(nomes[i], folha, v); else pedirNome(folha, v);
+                })
+                .show();
+    }
+
+    private void pedirNome(BottomSheetDialog folha, View v) {
+        EditText campo = new EditText(this);
+        campo.setSingleLine(true);
+        campo.setText(nome(false));
+        campo.setSelectAllOnFocus(true);
+        FrameLayout moldura = new FrameLayout(this);
+        int pad = Math.round(24 * getResources().getDisplayMetrics().density);
+        moldura.setPadding(pad, pad / 2, pad, 0);
+        moldura.addView(campo);
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Nome do lugar")
+                .setView(moldura)
+                .setPositiveButton("Salvar", (d, w) -> {
+                    String n = campo.getText().toString().trim();
+                    if (!n.isEmpty()) salvarFavorito(n, folha, v);
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
+    private void salvarFavorito(String nomeFavorito, BottomSheetDialog folha, View v) {
+        if (destino == null) return;
+        String det = visivel(txtDestino);
+        if (det.isEmpty() && !nome(false).equalsIgnoreCase(nomeFavorito)) det = nome(false);
+        Lugares.salvarFavorito(this, new Lugares.Lugar(nomeFavorito, det, destino[0], destino[1]));
+        preencherLugares(folha, v);
+    }
+
+    private void confirmarRemocao(BottomSheetDialog folha, View v, Lugares.Lugar l) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Apagar \u201c" + l.nome + "\u201d dos lugares salvos?")
+                .setPositiveButton("Apagar", (d, w) -> {
+                    Lugares.removerFavorito(this, l.nome);
+                    preencherLugares(folha, v);
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
+    /** Preenche origem e destino de uma busca recente (sem buscar sozinho). */
+    private void repetirBusca(Lugares.Busca b) {
+        if (b.origemGps()) {
+            origem = null;
+            origemGpsEm = 0;
+            preenchendo = true;
+            editOrigem.setText("");
+            preenchendo = false;
+            editOrigem.setHint(MINHA_LOCALIZACAO);
+            mostrar(txtOrigem, null, false);
+        } else {
+            definir(true, b.origem.lat, b.origem.lon, b.origem.nome, b.origem.detalhe);
+        }
+        definir(false, b.destino.lat, b.destino.lon, b.destino.nome, b.destino.detalhe);
+        txtStatus.setText("");
+    }
+
+    /** Texto da linha de detalhe, se estiver aparecendo. */
+    private static String visivel(TextView t) {
+        return t.getVisibility() == View.VISIBLE ? t.getText().toString() : "";
+    }
+
+    private static String curto(String s) {
+        return s.length() > 28 ? s.substring(0, 27) + "…" : s;
+    }
+
     private void fimBusca() {
         btnBuscar.setEnabled(true);
         btnBuscar.setText("Buscar linhas");
+    }
+
+    // ------------------------------------------------------------ rotina
+    /** Destino da rotina mostrada agora (para não repetir o aviso fechado hoje). */
+    private String rotinaChave;
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        mostrarRotina();
+    }
+
+    /**
+     * Aviso discreto quando o histórico mostra um costume para esta hora:
+     * "Indo para Casa? O 457 chega ao seu ponto em ~5 min." Tocar preenche o
+     * destino e busca; o X esconde o aviso até amanhã.
+     */
+    private void mostrarRotina() {
+        View cartao = findViewById(R.id.cartaoRotina);
+        TextView txt = findViewById(R.id.txtRotina);
+        boolean demo = Api.modoDemo(this);
+        List<Viagem> vs;
+        try {
+            vs = demo ? Historico.exemplo(lerAsset("exemplo_resposta_rotas.json"), CENTRAL, COPACABANA)
+                    : Historico.viagens(this);
+        } catch (IOException e) {
+            vs = new java.util.ArrayList<>();
+        }
+        List<Sinalzinho.Salvo> salvos = new java.util.ArrayList<>();
+        for (Lugares.Lugar l : Lugares.favoritos(this)) salvos.add(new Sinalzinho.Salvo(l.nome, l.lat, l.lon));
+        Viagem v = Sinalzinho.rotina(vs, Calendar.getInstance(), salvos, demo ? -1 : 60);
+        String nome = v == null ? null : Sinalzinho.nomeDestino(v, salvos);
+        rotinaChave = nome == null ? null : hojeChave() + "|" + Sinalzinho.normalizar(nome);
+        if (v == null || rotinaChave.equals(getSharedPreferences("config", MODE_PRIVATE)
+                .getString("rotina_fechada", ""))) {
+            cartao.setVisibility(View.GONE);
+            return;
+        }
+        String base = "Indo para " + nome + "? ";
+        txt.setText(base + "Toque para ver as opções.");
+        cartao.setVisibility(View.VISIBLE);
+        cartao.setOnClickListener(x -> {
+            definir(false, v.dlat, v.dlon, nome, v.destinoNome.equals(nome) ? "" : v.destinoNome);
+            buscarRotas();
+        });
+        if (demo || v.opcaoJson == null) return;
+        // tempo real do 1º ônibus da viagem de costume
+        try {
+            Trecho t = Opcao.deJson(v.opcaoJson).primeiro();
+            Api.proximoOnibus(this, t.shapeId, t.embarque.stopId, 0, null, false,
+                    new Api.Retorno<JSONObject>() {
+                        @Override public void ok(JSONObject r) {
+                            String st = r.optString("status");
+                            int min = r.optInt("minutos");
+                            if ("no_ponto".equals(st) || ("a_caminho".equals(st) && min <= 1)) {
+                                txt.setText(base + "O " + t.linha + " está chegando ao "
+                                        + Texto.ponto(t.embarque.nome) + ".");
+                            } else if ("a_caminho".equals(st)) {
+                                txt.setText(base + "O " + t.linha + " chega ao "
+                                        + Texto.ponto(t.embarque.nome) + " em ~" + min + " min.");
+                            }
+                        }
+
+                        @Override public void erro(String m) {
+                            // sem tempo real: o aviso continua só com o destino
+                        }
+                    });
+        } catch (JSONException ignorado) {
+            // viagem sem a opção guardada
+        }
+    }
+
+    private void fecharRotina() {
+        findViewById(R.id.cartaoRotina).setVisibility(View.GONE);
+        if (rotinaChave != null) {
+            getSharedPreferences("config", MODE_PRIVATE).edit()
+                    .putString("rotina_fechada", rotinaChave).apply();
+        }
+    }
+
+    private static String hojeChave() {
+        return new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date());
     }
 
     private void abrirResultados(String json, double[] o, double[] d,
@@ -531,8 +845,12 @@ public class MainActivity extends AppCompatActivity {
         EditText servidor = v.findViewById(R.id.editServidor);
         TextView status = v.findViewById(R.id.txtStatusServidor);
         CheckBox demo = v.findViewById(R.id.chkDemo);
+        RadioGroup tema = v.findViewById(R.id.grupoTema);
         servidor.setText(Api.urlBase(this));
         demo.setChecked(Api.modoDemo(this));
+        String atual = Aparencia.escolhido(this);
+        tema.check(Aparencia.CLARO.equals(atual) ? R.id.temaClaro
+                : Aparencia.ESCURO.equals(atual) ? R.id.temaEscuro : R.id.temaSistema);
 
         v.findViewById(R.id.btnTestar).setOnClickListener(b -> {
             Api.salvarUrlBase(this, servidor.getText().toString());
@@ -552,6 +870,14 @@ public class MainActivity extends AppCompatActivity {
                     Api.salvarModoDemo(this, demo.isChecked());
                 })
                 .create();
+        // O tema muda ao fechar a janela: trocar com ela aberta recriaria a tela
+        // por baixo da janela.
+        dlg.setOnDismissListener(d -> {
+            int id = tema.getCheckedRadioButtonId();
+            String novo = id == R.id.temaClaro ? Aparencia.CLARO
+                    : id == R.id.temaEscuro ? Aparencia.ESCURO : Aparencia.SISTEMA;
+            if (!novo.equals(atual)) Aparencia.escolher(this, novo);
+        });
         v.findViewById(R.id.btnExemplo).setOnClickListener(b -> {
             Api.salvarUrlBase(this, servidor.getText().toString());
             Api.salvarModoDemo(this, demo.isChecked());
@@ -566,6 +892,7 @@ public class MainActivity extends AppCompatActivity {
         definir(false, COPACABANA[0], COPACABANA[1], "Copacabana", null);
         hora = 8;
         minuto = 0;
+        dia = null;
         atualizarHora();
     }
 }

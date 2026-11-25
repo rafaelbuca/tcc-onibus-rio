@@ -124,3 +124,105 @@ def test_amplia_raio_quando_nao_ha_linha_direta():
     assert s1["desembarque"]["stop_id"] == "C1"
     assert 500 < s1["caminhada_final_m"] < 520
     assert r["mensagem"] is None
+
+
+def test_raio_de_1500_so_sem_nenhuma_opcao(motor_brinquedo):
+    # destino 1.300 m ao sul de C1 (a última parada): nada a 1.000 m; no degrau de 1.500 m
+    # aparece o 100 (com aviso de caminhada longa)
+    destino = (C1[0] - 1300 / 111195, C1[1])
+    r = motor_brinquedo.rotas(*A1, *destino, QUARTA_8H)
+    assert r["raio_ampliado_m"] == 1500
+    assert r["opcoes"][0]["linha"] == "100"
+    assert r["opcoes"][0]["aviso_caminhada"]
+    # 2.000 m: passa do último degrau
+    longe = (C1[0] - 2000 / 111195, C1[1])
+    r = motor_brinquedo.rotas(*A1, *longe, QUARTA_8H)
+    assert r["opcoes"] == [] and "1500 m do destino" in r["mensagem"]
+    # busca normal não ganha o campo
+    assert "raio_ampliado_m" not in motor_brinquedo.rotas(*A1, *C1, QUARTA_8H)
+
+
+
+def test_sem_parada_explica_cobertura_municipal(motor_brinquedo):
+    # sem parada a 1.500 m: a mensagem lembra que só a rede municipal está nos dados
+    longe = (C1[0] - 2000 / 111195, C1[1])
+    r = motor_brinquedo.rotas(*A1, *longe, QUARTA_8H)
+    assert r["opcoes"] == [] and r["opcoes_baldeacao"] == []
+    assert r["mensagem"].startswith("Nenhuma parada de ônibus municipal a até 1500 m do destino.")
+    assert "só os ônibus municipais do Rio de Janeiro" in r["mensagem"]
+    r = motor_brinquedo.rotas(*longe, *A1, QUARTA_8H)
+    assert "1500 m da origem" in r["mensagem"]
+
+
+def test_padrao_da_linha(motor_brinquedo):
+    # S1: intervalo de 10 min (6 ônibus/h) das 6h às 21h, CV 0 -> regular
+    r = motor_brinquedo.rotas(*A1, *C1, QUARTA_8H)
+    p = r["opcoes"][0]["padrao_linha"]
+    assert p["regularidade"] == "regular" and p["intervalo_min"] == 10
+    assert p["hora"] == 8          # hora de referência da regularidade (saída do início da linha)
+    assert len(p["onibus_por_hora"]) == 24
+    assert p["onibus_por_hora"][8] == 6 and p["onibus_por_hora"][3] == 0
+    assert p["onibus_por_hora"][21] == 6 and p["onibus_por_hora"][22] == 0  # fora da operação
+
+
+def test_padrao_da_linha_classifica_pelo_cv(motor_brinquedo):
+    m = motor_brinquedo
+    for cv, esperado in [(0.5, "regular"), (0.8, "pouco_regular"), (1.3, "irregular")]:
+        m._esp_hora[("S1", "Dia Útil", 8)] = (10.0, cv)
+        assert m.padrao_linha("S1", "Dia Útil", 8)["regularidade"] == esperado
+    # hora sem observações suficientes: sem classificação, mas com o perfil do dia
+    p = m.padrao_linha("S1", "Dia Útil", 3)
+    assert p["regularidade"] is None and any(p["onibus_por_hora"])
+    assert m.padrao_linha("S2", "Dia Útil", 8) is None      # S2 sem dados de intervalo
+
+
+def test_variabilidade_do_tempo(motor_brinquedo):
+    m = motor_brinquedo
+    m._lim_var = (0.2, 0.5)                       # quartis fixos para o teste
+    assert m.variabilidade(20, 19, 22, 3) == "estavel"      # faixa 15% da mediana
+    assert m.variabilidade(20, 16, 24, 8) == "normal"       # 40%
+    assert m.variabilidade(20, 14, 26, 12) == "alta"        # 60% e 12 min de faixa
+    assert m.variabilidade(20, 14, 26, 3) == "normal"       # 60%, mas só 3 min no trecho
+    r = m.rotas(*A1, *C1, QUARTA_8H)
+    assert r["opcoes"][0]["variabilidade"] in {"estavel", "normal", "alta"}
+
+
+def test_tempo_no_onibus_por_hora(motor_brinquedo):
+    r = motor_brinquedo.rotas(*A1, *C1, QUARTA_8H)
+    op = r["opcoes"][0]                      # opção direta: campos do trecho no próprio item
+    t = op["padrao_linha"]["tempo_por_hora"]
+    assert len(t) == 24
+    assert t[8] is not None and abs(t[8] - op["tempo_veiculo_min"]) <= 1   # mesma hora, mesmo tempo
+    assert t[3] is None                                               # sem viagens às 3h
+
+
+def test_tempo_com_folga_aproxima_p90_pelo_p75(motor_brinquedo):
+    # S1 inteiro: mediana 20, p75 24 -> p90 ~ 20 + 1,9 x 4 = 27,6 no ônibus;
+    # espera estimada 6 com CV 0 (ônibus regulares) -> 1,8 x 6 = 10,8 num dia ruim
+    s1 = motor_brinquedo.rotas(*A1, *C1, QUARTA_8H)["opcoes"][0]
+    assert s1["total_min"] == 26
+    assert s1["tempo_veiculo_folga_min"] == 28
+    assert s1["espera_folga_min"] == 11
+    assert s1["total_folga_min"] == 38
+
+
+def test_tempo_com_folga_usa_p90_real_quando_publicado():
+    from motor import Motor
+    from conftest import modelo_brinquedo
+    t, meta = modelo_brinquedo()
+    for n in ("hora", "periodo", "dia"):
+        t[f"tempos_{n}"] = t[f"tempos_{n}"].assign(p90=30.0)
+    s1 = Motor(t, meta).rotas(*A1, *C1, QUARTA_8H)["opcoes"][0]
+    assert s1["tempo_veiculo_folga_min"] == 30
+    assert s1["total_folga_min"] == 41          # 10,8 + 30
+
+
+def test_chegar_ate_da_hora_de_sair(motor_brinquedo):
+    alvo = datetime(2026, 11, 4, 9, 0)
+    r = motor_brinquedo.chegar_ate(*A1, *C1, alvo)
+    assert r["consulta"]["chegar_ate"] == "2026-11-04T09:00"
+    s1 = next(o for o in r["opcoes"] if o["linha"] == "100")
+    assert s1["sair_com_folga"] == "08:22"      # 09:00 - 38 min
+    assert s1["sair_tipico"] == "08:34"         # 09:00 - 26 min
+    folgas = [o["total_folga_min"] for o in r["opcoes"]]
+    assert folgas == sorted(folgas)             # quem deixa sair mais tarde vem primeiro

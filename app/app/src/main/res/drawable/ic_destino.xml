@@ -2,7 +2,7 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#FFFFFFFF" android:strokeColor="#FF14202B" android:strokeWidth="2.5"
+    <path android:fillColor="@color/superficie" android:strokeColor="@color/tinta" android:strokeWidth="2.5"
         android:pathData="M4.25,4.25h15.5v15.5h-15.5z" />
-    <path android:fillColor="#FF14202B" android:pathData="M8.5,8.5h7v7h-7z" />
+    <path android:fillColor="@color/tinta" android:pathData="M8.5,8.5h7v7h-7z" />
 </vector>

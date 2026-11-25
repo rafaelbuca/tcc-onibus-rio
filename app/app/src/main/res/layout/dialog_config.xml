@@ -15,9 +15,45 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="O Sinal mostra linhas diretas de ônibus no Rio e quando elas costumam passar. Os horários são estimados com o histórico de viagens publicado pela Prefeitura (DATA.RIO); não é tempo real."
+            android:text="O Sinal mostra linhas de ônibus no Rio (diretas ou, se não houver, com uma troca) e quando elas costumam passar. Os horários são estimados com o histórico de viagens publicado pela Prefeitura (DATA.RIO); não é tempo real."
             android:textColor="@color/cinza_calcada"
             android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Aparência"
+            android:textColor="@color/tinta"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/grupoTema"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <RadioButton
+                android:id="@+id/temaSistema"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="Seguir o celular" />
+
+            <RadioButton
+                android:id="@+id/temaClaro"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="Sempre claro (melhor no sol)" />
+
+            <RadioButton
+                android:id="@+id/temaEscuro"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="Sempre escuro (melhor à noite)" />
+        </RadioGroup>
 
         <TextView
             android:layout_width="wrap_content"

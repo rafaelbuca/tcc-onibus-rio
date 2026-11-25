@@ -30,21 +30,13 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/txtLetreiro"
+                <!-- Placa(s) da linha: uma, ou duas na baldeação (preenchidas no código) -->
+                <LinearLayout
+                    android:id="@+id/placas"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_letreiro"
-                    android:fontFamily="sans-serif-condensed"
-                    android:minWidth="56dp"
-                    android:gravity="center"
-                    android:paddingStart="10dp"
-                    android:paddingTop="4dp"
-                    android:paddingEnd="10dp"
-                    android:paddingBottom="4dp"
-                    android:textColor="@color/amarelo_sinal"
-                    android:textSize="24sp"
-                    android:textStyle="bold" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -54,6 +46,7 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/txtSentidoRotulo"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="sentido"
@@ -89,8 +82,67 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Chegada em destaque -->
+            <!-- Etiquetas comparando com as outras opções (preenchidas no código;
+                 só aparecem quando se aplicam) -->
+            <LinearLayout
+                android:id="@+id/etiquetas"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/etqRapida"
+                    android:layout_width="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:text="Mais rápida"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_etiqueta"
+                    android:paddingStart="10dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="3dp"
+                    android:textColor="@color/azul_baia"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/etqCaminhada"
+                    android:layout_width="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:text="Menos caminhada"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_etiqueta"
+                    android:paddingStart="10dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="3dp"
+                    android:textColor="@color/azul_baia"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/etqSemTroca"
+                    android:layout_width="wrap_content"
+                    android:text="Sem troca"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_etiqueta"
+                    android:paddingStart="10dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="3dp"
+                    android:textColor="@color/azul_baia"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- Chegada em destaque, com a duração total ao lado -->
             <TextView
+                android:id="@+id/txtChegadaRotulo"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
@@ -98,14 +150,29 @@
                 android:textColor="@color/cinza_calcada"
                 android:textSize="14sp" />
 
-            <TextView
-                android:id="@+id/txtChegada"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-condensed"
-                android:textColor="@color/tinta"
-                android:textSize="36sp"
-                android:textStyle="bold" />
+                android:baselineAligned="true"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/txtChegada"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-condensed"
+                    android:textColor="@color/tinta"
+                    android:textSize="36sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtDuracao"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:textColor="@color/cinza_calcada"
+                    android:textSize="15sp" />
+            </LinearLayout>
 
             <!-- Barra proporcional: a pé / ônibus / a pé (pesos definidos no código) -->
             <LinearLayout
@@ -129,6 +196,24 @@
                     android:layout_marginEnd="4dp"
                     android:layout_weight="6"
                     android:background="@drawable/bg_barra_onibus" />
+
+                <View
+                    android:id="@+id/barraTroca"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_barra_ape"
+                    android:visibility="gone" />
+
+                <View
+                    android:id="@+id/barraOnibus2"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="6"
+                    android:background="@drawable/bg_barra_onibus"
+                    android:visibility="gone" />
 
                 <View
                     android:id="@+id/barraApe2"
@@ -199,6 +284,18 @@
                 android:layout_height="wrap_content"
                 android:textColor="@color/tinta"
                 android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/txtTroca"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:drawableStart="@drawable/ic_ape_p"
+                android:drawablePadding="6dp"
+                android:drawableTint="@color/cinza_calcada"
+                android:textColor="@color/tinta"
+                android:textSize="15sp"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/txtAviso"

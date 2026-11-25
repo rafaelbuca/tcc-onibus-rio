@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sinalzinho correndo enquanto procura (rota, lugar, GPS). Repete até a
+     resposta chegar; a tela troca pela cabeça parada. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/sinalzinho_correndo">
+    <target android:name="perna_e" android:animation="@animator/sinalzinho_passo_e" />
+    <target android:name="perna_d" android:animation="@animator/sinalzinho_passo_d" />
+    <target android:name="braco_e" android:animation="@animator/sinalzinho_balanco_e" />
+    <target android:name="braco_d" android:animation="@animator/sinalzinho_balanco_d" />
+    <target android:name="corpo" android:animation="@animator/sinalzinho_quique" />
+    <target android:name="traco0" android:animation="@animator/sinalzinho_traco" />
+    <target android:name="traco1" android:animation="@animator/sinalzinho_traco" />
+    <target android:name="traco2" android:animation="@animator/sinalzinho_traco" />
+</animated-vector>

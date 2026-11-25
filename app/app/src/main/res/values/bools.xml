@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ícones escuros na barra de status (fundo claro). No tema escuro: false. -->
+    <bool name="barra_clara">true</bool>
+</resources>

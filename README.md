@@ -15,7 +15,7 @@ partir do histórico aberto de viagens (`viagem_onibus`) e da rede GTFS.
 | 3. Integração com o GTFS | concluída (`src/gtfs/padroes_parada.py`) |
 | 4. Estimativas e avaliação | concluída: resultados em `docs/relatorio_viabilidade.md` (seções 10 e 11) |
 | 5. Serviço de busca (API) | concluída e validada com dados reais (`src/busca/`, `src/api/`) |
-| 6. Aplicativo Android (Java) | validado no celular com a API real; visual "Sinal" aplicado nas telas de busca e resultados (falta a tela de detalhe) |
+| 6. Aplicativo Android (Java) | validado no celular com a API real; visual "Sinal" nas três telas, modo noturno e baldeação (uma troca) misturada às linhas diretas, com filtro |
 | 7. Atualização diária e sensibilidade | se houver tempo |
 
 ## Ambiente (Windows)

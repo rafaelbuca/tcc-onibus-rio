@@ -83,6 +83,28 @@
             android:text="Menos caminhada" />
     </com.google.android.material.chip.ChipGroup>
 
+    <!-- Filtro: Todas / Linhas diretas / Com duas linhas. Só aparece quando há
+         os dois tipos de opção; ao abrir a tela fica sempre em "Todas". -->
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/campoFiltro"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense.ExposedDropdownMenu"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/superficie"
+        android:hint="Mostrar"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp"
+        android:visibility="gone">
+
+        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+            android:id="@+id/filtroTipo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="none"
+            android:textColor="@color/tinta" />
+    </com.google.android.material.textfield.TextInputLayout>
+
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"

@@ -1,4 +1,4 @@
-# Passagem de bastão: estado do projeto e como continuar
+﻿# Passagem de bastão: estado do projeto e como continuar
 
 **Atualizado em 05/11/2026, à noite.** Leia este documento primeiro se você vai
 assumir o projeto daqui. Ele diz o que já está pronto, onde cada coisa está e
@@ -169,7 +169,7 @@ Se os quatro passos funcionarem, você está exatamente onde paramos.
 
 Datas: **congelamento de funcionalidades em 12/11** e **entrega em 20/11**.
 
-### 4.1 Visual da equipe no app (conceito "Sinal"), no `main` desde 08/11
+### 4.1 Visual da equipe no app (conceito "Sinal"), no `main` desde 08/11 (detalhe, modo noturno e baldeação desde 14/11)
 O visual novo segue o conceito **"Sinal"** (PDF da equipe). Foi feito no ramo
 `visual-sinal` e juntado ao `main` em 08/11, depois de testado no celular com
 a API real. Regra combinada: só entra no app o que funciona de verdade; nada
@@ -180,7 +180,9 @@ de botão ou tela sem função.
 | Busca (Tela 1) | pronta e testada com a API real |
 | Resultados (Tela 2, página 4 do PDF) | pronta e testada com a API real |
 | Escolha entre endereços | pronta (rua, bairro e CEP, divisórias azuis) |
-| Detalhe com mapa (Tela 3) | **falta**: ainda com o visual antigo |
+| Detalhe com mapa (Tela 3) | pronta (Daniel, 11/11; no `main` desde 14/11) |
+| Modo noturno | pronto (Daniel; ⓘ → Aparência) |
+| Baldeação (uma troca) | no `main` desde 14/11; aparece **só quando não há linha direta** (ver 4.6). Testada com dados reais pelo Rafael em 14/11: Lins → Galeão mostra opções com troca |
 | Ícone do app | pronto (logo "S") |
 
 Também entrou em 08/11 (ver seção 14 do relatório): raio de busca ampliado
@@ -252,6 +254,87 @@ Antes de apresentar:
   Não cabe antes do congelamento (12/11); entra como trabalho futuro na
   monografia e pode ser citado na apresentação.
 
+### 4.6 Ideias da conversa de 14/11 sobre baldeação e busca (Rafael)
+
+Contexto: a baldeação do Daniel (ramo `sinal-detalhe-tema-baldeacao`, no
+`main` desde 14/11; detalhes em `docs/MUDANCAS_DETALHE_TEMA_BALDEACAO.md`)
+calcula a troca **só quando não há nenhuma linha direta**. Teste real de
+14/11: Lins → Av. Vinte de Janeiro (Galeão) mostrou opções com troca; Lins →
+Av. Pasteur 436 mostrou só 457 e 455 com 16 min de caminhada final (ponto a
+cerca de 920 m, dentro de 1 km), e a troca com o 107 não apareceu.
+
+**Problema encontrado (exemplo real).** Casa (Lins) → UNIRIO (Praia
+Vermelha): dá para pegar o 457 até o Rio Sul e andar bastante, ou o 457 até a
+Central e trocar para o 107, que para em frente à UNIRIO (troca no mesmo
+ponto, quase sem caminhada). Pela regra atual, o app mostra no máximo uma das
+duas: se existir alguma direta até 1 km do destino, a troca nem é calculada,
+mesmo sendo a opção mais confortável. A regra é de projeto, não um erro de
+código. **Primeiro passo: testar esse trajeto com os dados reais.**
+
+**No `main` desde 15/11 (ramo `sinal-listas-baldeacao`).** Baldeação
+calculada sempre (trocas piores em tudo que uma direta são descartadas) e
+raio de 1,5 km só sem nenhuma opção (item 3). Na tela, depois de testar as
+seções do item 1, o Rafael preferiu **uma lista só, diretas e com duas linhas
+misturadas e ordenadas pela mais rápida, com um filtro no topo (Todas /
+Linhas diretas / Com duas linhas), sempre em "Todas" ao abrir**. Testado com
+dados reais em 14 e 15/11: Av. Pasteur 436 (sábado à tarde) mostrou diretas e
+trocas juntas; Vista Chinesa ativou o degrau de 1,5 km; Pico da Tijuca deu
+"Nenhuma parada a até 1500 m". Ainda não conferidos: tela de detalhe de uma
+opção com troca e modo noturno com o filtro.
+
+1. **Listas separadas na tela de resultados** (ideia preferida):
+   - "Melhor caminho": o melhor entre todas as opções, pelo chip escolhido
+     ("Chega mais cedo" ou "Menos caminhada"), com desempate a favor da linha
+     única quando a diferença for pequena (por exemplo, até 5 min);
+   - "Um ônibus só": as linhas diretas;
+   - "Com uma troca": as opções com baldeação;
+   - seção vazia não aparece; os chips reordenam dentro de cada seção.
+   - Viável: a API do Daniel já devolve `opcoes` e `opcoes_baldeacao`
+     separadas; basta o motor calcular a baldeação sempre, não só sem direta.
+     A pessoa vê as duas alternativas (andar mais x trocar) e escolhe.
+2. **Alternativa: uma lista só, ordenada com penalidade.** Calcular sempre as
+   diretas e as com troca e ordenar juntas, somando alguns minutos por troca
+   (e talvez por caminhada longa) só na hora de ordenar; na tela, o tempo
+   real. A penalidade precisa ser escolhida e justificada. Os pesos já
+   existem em `src/config.py` (`PESO_CAMINHADA`, `PESO_ESPERA`, hoje 1).
+3. **Raio em degraus quando não há nenhum resultado.** Hoje: 500 m e, sem
+   linha direta, 1.000 m. Proposta: continuar 1.500 m (máximo, decidido em 14/11) só
+   quando os degraus anteriores não acharem nada, com aviso claro ("o ponto
+   mais próximo com linha útil fica a cerca de 25 min a pé"). Caminhada
+   estimada (linha reta x 1,3 a 4,5 km/h): 500 m ≈ 9 min, 1.000 m ≈ 17 min,
+   1.500 m ≈ 26 min, 2.000 m ≈ 35 min.
+4. **Cuidados comuns às três:** medir o tempo de resposta com os dados reais
+   (baldeação em toda busca e raios maiores pesam mais); os experimentos só
+   validaram cada trecho isolado, não a soma de dois trechos nem o risco de
+   perder a conexão (registrar como limitação); decidir junto com a entrada do
+   ramo do Daniel no `main` e passar pelo prof. Lázaro.
+5. **Escolher o dia, não só a hora** (Rafael, 15/11). Hoje "Escolher
+   horário" muda só a hora; o dia é sempre o de hoje. Num domingo, buscar "às
+   8h" busca 8h de domingo: as trocas da Av. Pasteur 436 sumiram porque as
+   linhas do segundo trecho quase não operam de manhã no domingo. Proposta
+   preferida: manter os dois botões e fazer "Escolher horário" pedir data e
+   hora, com a data já em hoje (atalhos Hoje / Amanhã / Outro dia); o botão
+   mostra "Sair às 08h00" (hoje) ou "Seg 16/11 às 08h00". A API já aceita data
+   e hora no parâmetro `hora`; a mudança é só no app.
+   **Feito no ramo `sinal-escolher-dia` (15/11), no `main` desde 15/11** (o `main`
+   anterior é o commit `0be6588`, o mesmo do ramo `sinal-listas-baldeacao`): "Escolher horário" pergunta
+   o dia (Hoje / Amanhã / Outro dia..., com calendário a partir de hoje) e
+   depois a hora; desistir no meio mantém o que estava. O cabeçalho dos
+   resultados mostra "Saída seg 16/11 às 08h00" quando não é hoje. Falta
+   testar no celular.
+   **Raio inicial das linhas diretas: 800 m (15/11).** Com 500 m, um ponto
+   logo depois da esquina ficava de fora (o 247 estava a 515 m da casa do
+   Rafael). As diretas agora começam com 800 m (cerca de 14 min a pé, o
+   mesmo limite do aviso de caminhada longa), depois 1.000 m e 1.500 m. As
+   trocas também passaram a começar com 800 m (`RAIO_BUSCA_M`), e a busca de
+   trocas avalia 60 pares de linhas em vez de 40. Diretas e trocas ampliam o
+   raio cada uma pela sua condição. A caminhada entre os dois ônibus, na
+   troca, tem limite próprio: 300 m (`RAIO_BALDEACAO_M`).
+6. **Outras ideias já levantadas:** atualizar a localização em segundo plano
+   quando a pessoa volta ao app; mapa de fundo mais limpo (CARTO Positron, com
+   o crédito "© OpenStreetMap © CARTO"); gravar uma resposta com baldeação para
+   o modo demonstração.
+
 ## 5. Decisões para validar com o orientador
 
 Mudaram em relação ao planejamento original e precisam do aval do prof. Lázaro:
@@ -313,4 +396,3 @@ Quem souber, complete aqui e faça commit:
 - **Quem tem o arquivo da monografia** e onde ele está: _______________
 - **Titulação do orientador** para a capa (DSc ou MSc): _______________
 - **Banca examinadora:** _______________
-

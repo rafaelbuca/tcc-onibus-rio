@@ -7,7 +7,7 @@ termina no último dia com dados. Rodar de novo depois de atualizar os dados é
 o passo "recalcular" da atualização diária (seção 7.9 do projeto).
 
 Gera em data/processed/modelo/:
-  tempos_{hora,periodo,dia}.parquet   mediana, p25, p75 e n por contexto
+  tempos_{hora,periodo,dia}.parquet   mediana, p25, p75, p90 e n por contexto
   espera_{hora,periodo,dia}.parquet   E[W], intervalo médio, CV e n
   horas_operacao.parquet  (trajeto, tipo de dia, hora) em que a linha costuma
                       operar (partidas em >= 50% dos dias do mesmo tipo)

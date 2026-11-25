@@ -1,24 +1,145 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Escolher um ponto no mapa: busca por endereço (leva o mapa até lá) e botão
+     de localização atual (leva o mapa até você); tocar no mapa marca o ponto. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="12dp"
-        android:text="Toque no mapa para marcar o ponto e depois confirme." />
+    android:background="@color/fundo">
 
     <org.osmdroid.views.MapView
         android:id="@+id/mapa"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_height="match_parent"
+        android:contentDescription="Mapa: toque para marcar o ponto" />
 
-    <Button
-        android:id="@+id/btnConfirmar"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Confirmar ponto" />
-</LinearLayout>
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnVoltarMapa"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_botao_mapa"
+                android:contentDescription="Voltar"
+                android:elevation="2dp"
+                android:src="@drawable/ic_voltar"
+                app:tint="@color/tinta" />
+
+            <!-- Campo de busca -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_cartao_mapa"
+                android:elevation="3dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingEnd="6dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_buscar"
+                    app:tint="@color/cinza_calcada" />
+
+                <EditText
+                    android:id="@+id/campoBuscaMapa"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:hint="Buscar rua, bairro ou lugar"
+                    android:imeOptions="actionSearch"
+                    android:importantForAutofill="no"
+                    android:inputType="textPostalAddress"
+                    android:maxLines="1"
+                    android:textColor="@color/tinta"
+                    android:textColorHighlight="#400B3C5D"
+                    android:textColorHint="@color/cinza_calcada"
+                    android:textSize="16sp" />
+
+                <ProgressBar
+                    android:id="@+id/carregandoMapa"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_marginEnd="8dp"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Resultados da busca (aparecem abaixo do campo) -->
+        <LinearLayout
+            android:id="@+id/listaResultadosMapa"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="58dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_cartao_mapa"
+            android:elevation="3dp"
+            android:orientation="vertical"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/txtDicaMapa"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_cartao_mapa"
+            android:elevation="2dp"
+            android:paddingStart="12dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="6dp"
+            android:text="Toque no mapa para marcar o ponto"
+            android:textColor="@color/tinta"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <!-- Botão de localização atual e confirmar, embaixo -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:gravity="end"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <ImageButton
+            android:id="@+id/btnMinhaLocalizacaoMapa"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_botao_mapa"
+            android:contentDescription="Ir para a minha localização"
+            android:elevation="3dp"
+            android:src="@drawable/ic_localizacao"
+            app:tint="@color/azul_baia" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnConfirmar"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="Confirmar ponto"
+            android:textAllCaps="false"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            app:cornerRadius="16dp" />
+    </LinearLayout>
+</FrameLayout>

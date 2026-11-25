@@ -1,16 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Paleta do conceito visual "Sinal" (tema claro, pensado para sol). -->
+<!-- Paleta do conceito visual "Sinal", tema claro (pensado para sol).
+     O tema escuro redefine os MESMOS nomes em values-night/colors.xml; o
+     Android escolhe sozinho. Por isso as telas usam sempre @color/..., nunca
+     um código de cor solto. -->
 <resources>
     <color name="azul_baia">#0B3C5D</color>        <!-- primária: botões, trajeto do ônibus, links -->
+    <color name="sobre_primaria">#FFFFFF</color>   <!-- texto e ícone sobre a primária -->
     <color name="amarelo_sinal">#FFC72C</color>    <!-- letreiro (número da linha); nunca texto sobre branco -->
-    <color name="tinta">#14202B</color>            <!-- texto principal, placa da linha, destino no mapa -->
+    <color name="sobre_amarelo">#14202B</color>    <!-- "S" do logo sobre o amarelo: escuro nos dois temas -->
+    <color name="tinta">#14202B</color>            <!-- texto principal, destino no mapa -->
     <color name="cinza_calcada">#5A6672</color>    <!-- texto secundário, caminhada no mapa, selo Estimado -->
     <color name="poente">#A8441F</color>           <!-- atenção: horário irregular, dado desatualizado -->
     <color name="poente_fundo">#FBE9E2</color>
-    <color name="superficie">#FFFFFF</color>       <!-- cartões -->
+    <color name="superficie">#FFFFFF</color>       <!-- cartões, folha do mapa -->
     <color name="fundo">#F2F5F7</color>            <!-- fundo de tela -->
-    <color name="selecionado">#E4EEF5</color>      <!-- item selecionado -->
+    <color name="selecionado">#E4EEF5</color>      <!-- item selecionado, fundo de ícone -->
     <color name="borda">#D5DCE2</color>
     <!-- Linha que separa opções em listas: Azul Baía bem claro -->
     <color name="divisor_azul">#330B3C5D</color>
+    <!-- Placa da linha: fundo escuro nos dois temas (o número é sempre amarelo) -->
+    <color name="placa">#14202B</color>
+    <color name="placa_borda">#00000000</color>
+    <!-- Trecho a pé na barra do cartão -->
+    <color name="barra_ape">#9AA5AF</color>
+    <!-- Contorno do trajeto do ônibus no mapa (destaca a linha das ruas) -->
+    <color name="contorno_trajeto">#FFFFFF</color>
+    <!-- Fundo do texto selecionado -->
+    <color name="realce">#400B3C5D</color>
 </resources>

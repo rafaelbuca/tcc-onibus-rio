@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Topo da conversa: o Sinalzinho de corpo inteiro, que entra com um pulinho
+     e acena. Tocar nele faz acenar de novo. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="6dp">
+
+    <ImageView
+        android:id="@+id/imgSinalzinho"
+        android:layout_width="132dp"
+        android:layout_height="133dp"
+        android:layout_gravity="center_horizontal"
+        android:contentDescription="Sinalzinho acenando"
+        android:src="@drawable/sinalzinho_acenando" />
+</FrameLayout>

@@ -1,5 +1,7 @@
-<!-- Placa da linha (letreiro): fundo escuro, número amarelo. -->
+<!-- Placa da linha (letreiro): fundo escuro, número amarelo. No tema escuro
+     ganha uma borda para não sumir no fundo. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/tinta" />
+    <solid android:color="@color/placa" />
+    <stroke android:width="1dp" android:color="@color/placa_borda" />
     <corners android:radius="8dp" />
 </shape>

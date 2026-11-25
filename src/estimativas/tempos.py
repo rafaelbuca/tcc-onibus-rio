@@ -23,7 +23,8 @@ from contexto import buscar_janela_gtfs, recuo_hierarquico
 
 import config
 
-QUANTIS = [0.25, 0.5, 0.75]
+# p90: "dia ruim", usado no "chegar com folga" do app
+QUANTIS = [0.25, 0.5, 0.75, 0.9]
 
 
 def remover_outliers(treino: pd.DataFrame, k: float = config.K_TUKEY,
@@ -47,7 +48,7 @@ def remover_outliers(treino: pd.DataFrame, k: float = config.K_TUKEY,
 def _resumo(treino: pd.DataFrame, chaves: list[str]) -> pd.DataFrame:
     g = treino.groupby(chaves)["duracao_min"]
     q = g.quantile(QUANTIS).unstack()
-    q.columns = ["p25", "mediana", "p75"]
+    q.columns = ["p25", "mediana", "p75", "p90"]
     q["n"] = g.size()
     return q.reset_index()
 

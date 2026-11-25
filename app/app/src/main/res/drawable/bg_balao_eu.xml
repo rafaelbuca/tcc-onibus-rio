@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Balão da pessoa (à direita): Azul Baía, canto de baixo à direita menor. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/azul_baia" />
+    <corners android:topLeftRadius="18dp" android:topRightRadius="18dp"
+        android:bottomLeftRadius="18dp" android:bottomRightRadius="4dp" />
+</shape>
