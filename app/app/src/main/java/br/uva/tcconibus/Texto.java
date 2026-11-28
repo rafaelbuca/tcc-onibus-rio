@@ -161,8 +161,9 @@ final class Texto {
         String varia = "estavel".equals(t.variabilidade) ? "; tempo estável nesse horário"
                 : "alta".equals(t.variabilidade) ? "; costuma variar bastante nesse horário"
                 : "";
-        return passa + " Cerca de " + t.veiculoMin + " min no ônibus (entre "
-                + t.veiculoMinFaixa + " e " + t.veiculoMaxFaixa + varia + ")."
+        String faixa = t.veiculoMinFaixa == t.veiculoMaxFaixa ? ""
+                : " (entre " + t.veiculoMinFaixa + " e " + t.veiculoMaxFaixa + varia + ")";
+        return passa + " Cerca de " + t.veiculoMin + " min no ônibus" + faixa + "."
                 + programadoReal(t);
     }
 
@@ -370,7 +371,14 @@ final class Texto {
         if (o.tarifaTotal < 0) return "";
         String v = reais(o.tarifaTotal);
         if (o.tarifaExecutiva) return "<b>" + v + " · executivo</b>";
-        if (o.baldeacao()) return o.tarifaIntegracao ? v + " com integração" : "<b>" + v + "</b>";
+        if (o.baldeacao()) {
+            if (!o.tarifaIntegracao) return "<b>" + v + "</b>";
+            // "R$ 10,00 (R$ 5,00 com integração)": espaços inseparáveis dentro de cada
+            // parte, para que, se não couber numa linha, a quebra fique antes do "("
+            String nb = "\u00A0";
+            return reais(o.tarifaSemIntegracao).replace(" ", nb) + " ("
+                    + (v + " com integração)").replace(" ", nb);
+        }
         return v;
     }
 

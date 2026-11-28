@@ -60,6 +60,16 @@ class OpcaoAdapter extends ArrayAdapter<Opcao> {
             texto(v, R.id.txtSentido, Texto.sentido(t1));
         }
         String preco = Texto.precoCartaoHtml(o);
+        // Preço simples (direta, tarifa comum) vai ao lado do tempo; com troca ou
+        // executivo o texto é maior e vai numa linha própria logo abaixo.
+        TextView precoLinha = v.findViewById(R.id.txtPrecoLinha);
+        boolean precoAbaixo = !preco.isEmpty()
+                && (o.baldeacao() || o.tarifaExecutiva || o.chegarAte());
+        precoLinha.setVisibility(precoAbaixo ? View.VISIBLE : View.GONE);
+        if (precoAbaixo) {
+            precoLinha.setText(Html.fromHtml(preco, Html.FROM_HTML_MODE_COMPACT));
+            preco = "";
+        }
         if (o.chegarAte()) {
             // Busca "chegar até": em destaque, a hora de SAIR para chegar a tempo
             // mesmo num dia ruim; ao lado, a hora num dia típico.

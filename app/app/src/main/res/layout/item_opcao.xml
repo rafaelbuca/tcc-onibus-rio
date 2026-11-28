@@ -174,6 +174,16 @@
                     android:textSize="15sp" />
             </LinearLayout>
 
+            <!-- Preço com troca ou executivo ("R$ 5,00 com integração"): numa linha
+                 própria, para não ser cortado ao lado da hora grande -->
+            <TextView
+                android:id="@+id/txtPrecoLinha"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/cinza_calcada"
+                android:textSize="15sp"
+                android:visibility="gone" />
+
             <!-- Barra proporcional: a pé / ônibus / a pé (pesos definidos no código) -->
             <LinearLayout
                 android:layout_width="match_parent"

@@ -160,3 +160,20 @@ def test_api_devolve_baldeacao(motor_300):
     assert r.status_code == 200
     j = r.json()
     assert j["opcoes"] == [] and len(j["opcoes_baldeacao"]) == 2
+
+
+def test_troca_com_onibus_curto_demais_some(motor_300, monkeypatch):
+    # Troca em que um dos ônibus anda menos que o mínimo não é oferecida
+    import config
+    assert motor_300.rotas(*A1, *E, QUARTA_8H)["opcoes_baldeacao"]
+    monkeypatch.setattr(config, "TRECHO_MIN_BALDEACAO_MIN", 10_000)
+    assert motor_300.rotas(*A1, *E, QUARTA_8H)["opcoes_baldeacao"] == []
+
+
+def test_lista_curta_mantem_a_troca_que_menos_anda(motor_300):
+    def cam(o):
+        return o["caminhada_inicial_m"] + o["caminhada_troca_m"] + o["caminhada_final_m"]
+    todas = motor_300.rotas(*A1, *E, QUARTA_8H, n=10)["opcoes_baldeacao"]
+    assert len(todas) >= 2
+    uma = motor_300.rotas(*A1, *E, QUARTA_8H, n=1)["opcoes_baldeacao"]
+    assert len(uma) == 1 and cam(uma[0]) == min(cam(o) for o in todas)

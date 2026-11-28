@@ -480,7 +480,7 @@ class Motor:
         bald = self._baldeacoes(
             self.paradas_proximas(o_lat, o_lon, raio_bald),
             self.paradas_proximas(d_lat, d_lon, raio_bald),
-            t0, tipo, dia_semana, n)
+            t0, tipo, dia_semana, 3 * n)     # sobra para o filtro abaixo
         # descarta a troca que é pior em tudo (chega depois E anda mais ou
         # igual) do que alguma linha direta: ela não seria escolhida
         def cam(o):
@@ -489,6 +489,11 @@ class Motor:
         bald = [b for b in bald
                 if not any(d["total_min"] <= b["total_min"] and cam(d) <= cam(b)
                            for d in finais)]
+        # as n de menor custo, mas sempre com a troca que MENOS ANDA (quem quer
+        # caminhar pouco aceita demorar mais; casa com "Menos caminhada" no app)
+        if len(bald) > n:
+            menos = min(bald, key=lambda o: (cam(o), o["total_min"]))
+            bald = bald[:n] if menos in bald[:n] else bald[:n - 1] + [menos]
         return finais, bald, None
 
     def _diretas(self, c: pd.DataFrame, t0: float, tipo: str,
@@ -599,13 +604,24 @@ class Motor:
             acesso=minutos_caminhada(c["dist_m_b"]),
             troca=minutos_caminhada(c["dist_troca_m"]),
             egresso=minutos_caminhada(c["dist_m_a"]))
+        # cada ônibus precisa andar um mínimo (TRECHO_MIN_BALDEACAO_MIN à
+        # velocidade da pré-seleção): sem isso, "linha boa + outro ônibus por 1
+        # ponto" parece ótimo na conta rápida e toma as vagas das trocas de verdade
+        trecho_min_m = (config.TRECHO_MIN_BALDEACAO_MIN * 60
+                        * config.VELOCIDADE_ONIBUS_PRE_MS)
+        c = c[((c["s_m_x"] - c["s_m_b"]) >= trecho_min_m)
+              & ((c["s_m_a"] - c["s_m_y"]) >= trecho_min_m)]
+        if c.empty:
+            return []
         no_onibus_m = ((c["s_m_x"] - c["s_m_b"]) + (c["s_m_a"] - c["s_m_y"]))
         c["pre"] = (no_onibus_m / config.VELOCIDADE_ONIBUS_PRE_MS / 60
                     + c["acesso"] + c["troca"] + c["egresso"])
-        c = (c.sort_values("pre")
-             .drop_duplicates(["shape_id_1", "shape_id_2"])
-             .head(config.N_CANDIDATOS_BALDEACAO)
-             .reset_index(drop=True))
+        c = c.sort_values("pre").drop_duplicates(["shape_id_1", "shape_id_2"])
+        c["cam_pre"] = c["acesso"] + c["troca"] + c["egresso"]
+        rapidas = c.head(config.N_CANDIDATOS_BALDEACAO)
+        andam_menos = (c.drop(rapidas.index).sort_values(["cam_pre", "pre"])
+                       .head(config.N_CANDIDATOS_BALDEACAO_CAMINHADA))
+        c = pd.concat([rapidas, andam_menos]).reset_index(drop=True)
 
         # 1º trecho: da origem ao ponto de troca
         t1 = pd.DataFrame({"shape_id": c["shape_id_1"],
@@ -629,7 +645,7 @@ class Motor:
 
         opcoes = []
         for r, p, s in zip(c.itertuples(), aval1, aval2):
-            if s is None:
+            if s is None or min(p["veic"], s["veic"]) < config.TRECHO_MIN_BALDEACAO_MIN:
                 continue
             chegada = s["t_emb"] + s["veic"] * 60 + r.egresso * 60
             total = (chegada - t0) / 60

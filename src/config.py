@@ -104,7 +104,13 @@ CHEGAR_ATE_PRIMEIRA_BUSCA_MIN = 60
 # ------------------------------------------------------------ baldeação (uma troca)
 # Só é procurada quando não há nenhuma linha direta.
 RAIO_BALDEACAO_M = 300         # distância máxima a pé entre o ponto onde se desce e o próximo
+# Troca só vale se cada ônibus andar pelo menos isso: pegar um ônibus por 1 ponto
+# (1 min) e depois andar é pior que descer do 1º e ir a pé (visto no teste de 28/11).
+TRECHO_MIN_BALDEACAO_MIN = 3
 N_CANDIDATOS_BALDEACAO = 60    # pares de linhas avaliados em detalhe (após a pré-seleção; 40 até 15/11)
+# ...mais estes pares que MENOS ANDAM (a pré-seleção só por tempo deixava de fora
+# trocas que andam bem menos mas demoram mais, ex.: 247 -> 107 até a UNIRIO)
+N_CANDIDATOS_BALDEACAO_CAMINHADA = 20
 VELOCIDADE_ONIBUS_PRE_MS = 4.2  # ~15 km/h, só para a pré-seleção (não aparece ao usuário)
 
 # ------------------------------------------------------------ tempo real

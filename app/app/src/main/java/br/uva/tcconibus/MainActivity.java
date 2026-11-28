@@ -326,7 +326,27 @@ public class MainActivity extends AppCompatActivity {
             double lat = r.getData().getDoubleExtra("lat", 0);
             double lon = r.getData().getDoubleExtra("lon", 0);
             definirPorRotulo(paraOrigem, lat, lon, PONTO_NO_MAPA, null);
+            mostrarEnderecoDoPonto(paraOrigem);
         }
+    }
+
+    /**
+     * Embaixo de "Ponto marcado no mapa", o endereço aproximado do ponto
+     * ("Perto de Rua X, Bairro"), pelo mesmo serviço do "Minha localização".
+     * Se a consulta falhar, fica só o rótulo; a busca funciona igual.
+     */
+    private void mostrarEnderecoDoPonto(boolean paraOrigem) {
+        final double[] ponto = paraOrigem ? origem : destino;
+        final TextView alvo = paraOrigem ? txtOrigem : txtDestino;
+        if (ponto == null || Api.modoDemo(this)) return;
+        Api.endereco(this, ponto[0], ponto[1], new Api.Retorno<String>() {
+            @Override public void ok(String e) {
+                // a pessoa pode ter trocado o ponto enquanto a resposta vinha
+                if (ponto != (paraOrigem ? origem : destino) || e.isEmpty()) return;
+                mostrar(alvo, "Perto de " + e, false);
+            }
+            @Override public void erro(String m) { /* mantém só o rótulo */ }
+        });
     }
 
     // ------------------------------------------------------------ localização
